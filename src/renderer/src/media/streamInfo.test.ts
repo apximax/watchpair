@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeStream, type TrackLike } from './streamInfo'
+import { describeStream, formatAudio, type TrackLike } from './streamInfo'
 
 const track = (
   label: string,
@@ -11,11 +11,11 @@ describe('describeStream', () => {
   it('describes video and audio tracks', () => {
     const info = describeStream({
       getVideoTracks: () => [track('screen:1:0', { width: 2560, height: 1440, frameRate: 59.94 })],
-      getAudioTracks: () => [track('System Audio')],
+      getAudioTracks: () => [track('System Audio', { channelCount: 2, sampleRate: 48000 })],
     })
     expect(info).toEqual({
       video: { label: 'screen:1:0', readyState: 'live', width: 2560, height: 1440, frameRate: 60 },
-      audio: { label: 'System Audio', readyState: 'live' },
+      audio: { label: 'System Audio', readyState: 'live', channelCount: 2, sampleRate: 48000 },
     })
   })
 
@@ -36,5 +36,17 @@ describe('describeStream', () => {
 
   it('handles a stream without video', () => {
     expect(describeStream({ getVideoTracks: () => [], getAudioTracks: () => [] }).video).toBeNull()
+  })
+})
+
+describe('formatAudio', () => {
+  it('names channel layouts and the sample rate', () => {
+    expect(formatAudio({ channelCount: 2, sampleRate: 48000 })).toBe('stereo · 48 kHz')
+    expect(formatAudio({ channelCount: 1, sampleRate: 44100 })).toBe('mono · 44.1 kHz')
+    expect(formatAudio({ channelCount: 6, sampleRate: null })).toBe('6 ch')
+  })
+
+  it('returns null when nothing is known', () => {
+    expect(formatAudio({ channelCount: null, sampleRate: null })).toBeNull()
   })
 })

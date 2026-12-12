@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { peakToPercent } from './level'
+import { litSegments, peakToPercent } from './level'
 
 describe('peakToPercent', () => {
   it('maps silence to 0 % and full scale to 100 %', () => {
@@ -19,5 +19,20 @@ describe('peakToPercent', () => {
   it('treats invalid input as silence', () => {
     expect(peakToPercent(Number.NaN)).toBe(0)
     expect(peakToPercent(-0.5)).toBe(0)
+  })
+})
+
+describe('litSegments', () => {
+  it('maps percent to lit segments', () => {
+    expect(litSegments(0, 28)).toBe(0)
+    expect(litSegments(50, 28)).toBe(14)
+    expect(litSegments(100, 28)).toBe(28)
+  })
+
+  it('clamps and handles invalid input', () => {
+    expect(litSegments(150, 28)).toBe(28)
+    expect(litSegments(-5, 28)).toBe(0)
+    expect(litSegments(Number.NaN, 28)).toBe(0)
+    expect(litSegments(50, 0)).toBe(0)
   })
 })

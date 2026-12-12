@@ -1,0 +1,110 @@
+.source-grid {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.source-grid__title {
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.source-grid__sub {
+  margin: 0 0 16px;
+}
+
+.source-grid__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.source-grid__empty {
+  margin: 0;
+}
+
+.source-grid__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.source-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background 120ms,
+    border-color 120ms;
+}
+
+.source-tile:hover {
+  background: var(--surface-2);
+}
+
+.source-tile.is-selected {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    var(--sel-glow);
+  color: var(--text);
+}
+
+.source-tile__thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: calc(var(--radius) - 5px);
+  background: var(--thumb-bg);
+}
+
+.source-tile__tag {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--overlay-bg);
+  color: var(--overlay-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.source-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 2px 2px;
+}
+
+.source-tile__icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.source-tile__name {
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.source-tile.is-selected .source-tile__name {
+  font-weight: 600;
+}
