@@ -41,7 +41,7 @@ export function PermissionBanner({ onStatus }: PermissionBannerProps): React.JSX
   }
 
   return (
-    <section className="permission-banner" role="alert">
+    <section className="permission-banner note note--error" role="alert">
       <h2>{advice.title}</h2>
       {advice.text.map((line) => (
         <p key={line}>{line}</p>
@@ -49,12 +49,16 @@ export function PermissionBanner({ onStatus }: PermissionBannerProps): React.JSX
       {advice.actions.length > 0 && (
         <div className="permission-banner__actions">
           {advice.actions.includes('open-settings') && (
-            <button type="button" onClick={() => void openSettings()}>
+            <button type="button" className="btn" onClick={() => void openSettings()}>
               Open System Settings
             </button>
           )}
           {advice.actions.includes('relaunch') && (
-            <button type="button" onClick={() => void window.watchpair.permissions.relaunch()}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => void window.watchpair.permissions.relaunch()}
+            >
               Restart watchpair
             </button>
           )}

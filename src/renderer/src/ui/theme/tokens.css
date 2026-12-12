@@ -1,0 +1,86 @@
+/*
+ * UI themes as design tokens. The theme is `data-theme` on <html> (see theme.ts).
+ * Both themes share shape, type and effects and differ only in colour.
+ * Mirrors the design site: https://apximax.github.io/watchpair-design/theme.html
+ * (~/my-projects/watchpair-design/assets/tokens.css). Change both together.
+ */
+
+/* Shared: shape, type, effects, status colours */
+[data-theme] {
+  --font:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI Variable Text', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-head:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI Variable Display', 'Segoe UI',
+    system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', Consolas, monospace;
+
+  --radius: 16px; /* cards, preview, source tiles */
+  --radius-sm: 12px; /* inputs, notes, tabs */
+  --radius-xs: 6px; /* thumbnails, small chips */
+  --btn-radius: 999px; /* pill buttons */
+  --btn-h: 38px;
+
+  --glass-blur: 24px;
+  --glass-saturate: 140%;
+
+  --ok: #5ef0c0;
+  --warn: #ffd84d; /* lemon, kept apart from the amber accent */
+  --bad: #ff7a9a;
+  --note-bg: #ffd84d12;
+  --note-border: #ffd84d38;
+  --note-text: #f3e6b0;
+  --note-title: #ffe680;
+  --danger-bg: #ff7a9a1a;
+  --danger-border: #ff7a9a40;
+  --danger-text: #ffb3c4;
+  --thumb-bg: #00000066;
+  --theme-cool: linear-gradient(135deg, #5b3cff, #00b3ff);
+  --theme-warm: linear-gradient(135deg, #ffc061, #ff7a3d);
+}
+
+/* Night Aurora (default): cool glass, one warm accent */
+[data-theme='night-aurora'] {
+  --backdrop:
+    radial-gradient(circle at 15% 20%, #5b3cff 0, transparent 40%),
+    radial-gradient(circle at 85% 30%, #00b3ff 0, transparent 38%),
+    radial-gradient(circle at 50% 100%, #ff3c9e 0, transparent 45%), #0a0b18;
+  --bg: #0e1226b8;
+  --surface: #ffffff0c;
+  --surface-2: #ffffff1e;
+  --border: #ffffff1a;
+  --text: #eef0ff;
+  --muted: #a3a8cc;
+  --accent: #f5a524;
+  --accent-bg: #f5a524;
+  --accent-text: #1a1206;
+  --accent-shadow: 0 8px 26px #f5a52460, inset 0 1px 0 #ffffff66;
+  --sel-glow: 0 0 28px #f5a52445;
+  --meter-off: #ffffff14;
+  --meter-on: #f5a524;
+  --meter-hi: #ff6b3d;
+}
+
+/* Cinema Glass: warm glass, amber-to-coral accent */
+[data-theme='cinema-glass'] {
+  --backdrop:
+    radial-gradient(circle at 18% 18%, #ff8a3d 0, transparent 38%),
+    radial-gradient(circle at 85% 25%, #b0326a 0, transparent 36%),
+    radial-gradient(circle at 55% 105%, #ffb547 0, transparent 42%), #0c0a0b;
+  --bg: #16121299;
+  --surface: #ffffff0b;
+  --surface-2: #ffffff1c;
+  --border: #ffffff17;
+  --text: #f6efe6;
+  --muted: #aaa093;
+  --accent: #ffa63d;
+  --accent-bg: linear-gradient(135deg, #ffc061, #ff7a3d);
+  --accent-text: #1c0f04;
+  --accent-shadow: 0 8px 26px #ff8a3d55, inset 0 1px 0 #ffffff66;
+  --sel-glow: 0 0 28px #ff9a3d50;
+  --meter-off: #ffffff12;
+  --meter-on: #ffb04d;
+  --meter-hi: #ff6a3d;
+  --ok: #6ee7a8;
+  --bad: #ff7a7a;
+}

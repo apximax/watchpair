@@ -51,10 +51,15 @@ export function SourcePicker({ onSelected }: SourcePickerProps): React.JSX.Eleme
   const windows = sources.filter((s) => s.kind === 'window')
 
   return (
-    <section className="source-picker">
+    <section className="source-picker card">
       <header className="source-picker__header">
         <h2>Choose what to share</h2>
-        <button type="button" onClick={() => void refresh()} disabled={load.status === 'loading'}>
+        <button
+          type="button"
+          className="btn btn--ghost"
+          onClick={() => void refresh()}
+          disabled={load.status === 'loading'}
+        >
           {load.status === 'loading' ? 'Loading…' : 'Refresh'}
         </button>
       </header>
@@ -84,11 +89,24 @@ export function SourcePicker({ onSelected }: SourcePickerProps): React.JSX.Eleme
       />
 
       <footer className="source-picker__footer">
-        <button type="button" onClick={() => void confirm()} disabled={!highlighted}>
+        <button
+          type="button"
+          className="btn btn--primary"
+          onClick={() => void confirm()}
+          disabled={!highlighted}
+        >
           Use this source
         </button>
-        {selected && <span className="source-picker__selected">Selected: {selected.name}</span>}
-        {selectError && <span className="source-picker__message--error">{selectError}</span>}
+        {selected && (
+          <span className="source-picker__selected">
+            Selected: <b>{selected.name}</b>
+          </span>
+        )}
+        {selectError && (
+          <span className="source-picker__message source-picker__message--error">
+            {selectError}
+          </span>
+        )}
       </footer>
     </section>
   )
