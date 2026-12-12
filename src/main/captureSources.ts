@@ -45,3 +45,32 @@ export function toCaptureSources(
   windows.sort((a, b) => a.name.localeCompare(b.name))
   return [...screens, ...windows]
 }
+
+/** What main grants to a getDisplayMedia request (Electron's `Streams`, structurally). */
+export interface DisplayMediaGrant {
+  video: { id: string; name: string }
+  audio?: 'loopback'
+}
+
+export interface DisplayMediaRequestInfo {
+  /** The request comes from our renderer page. */
+  trusted: boolean
+  videoRequested: boolean
+  audioRequested: boolean
+  /** The source chosen in the picker, if any. */
+  selected: Pick<CaptureSource, 'id' | 'name'> | null
+}
+
+/**
+ * Decides how to answer a getDisplayMedia request: the selected source as video plus system
+ * audio (loopback) when audio was requested, or null (deny) for untrusted callers, missing
+ * selection or audio-only requests.
+ */
+export function decideDisplayMedia(request: DisplayMediaRequestInfo): DisplayMediaGrant | null {
+  if (!request.trusted || !request.videoRequested || !request.selected) return null
+  const grant: DisplayMediaGrant = {
+    video: { id: request.selected.id, name: request.selected.name },
+  }
+  if (request.audioRequested) grant.audio = 'loopback'
+  return grant
+}

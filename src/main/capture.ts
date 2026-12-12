@@ -1,7 +1,7 @@
-import { BrowserWindow, desktopCapturer, ipcMain, type IpcMainInvokeEvent } from 'electron'
+import { BrowserWindow, desktopCapturer, ipcMain, session, type IpcMainInvokeEvent } from 'electron'
 import type { CaptureSource } from '../shared/api'
 import { IPC } from '../shared/ipc'
-import { toCaptureSources } from './captureSources'
+import { decideDisplayMedia, toCaptureSources } from './captureSources'
 import { isTrustedRendererUrl } from './trust'
 
 const THUMBNAIL_SIZE = { width: 320, height: 180 }
@@ -40,5 +40,21 @@ export function registerCaptureIpc(rendererUrl: string): void {
     if (!source) throw new Error('Unknown capture source; refresh the list and try again')
     selectedSource = source
     return source
+  })
+}
+
+/**
+ * Answers getDisplayMedia from our page with the source selected in the picker plus system
+ * audio (loopback); denies everything else.
+ */
+export function registerDisplayMediaHandler(rendererUrl: string): void {
+  session.defaultSession.setDisplayMediaRequestHandler((request, callback) => {
+    const grant = decideDisplayMedia({
+      trusted: isTrustedRendererUrl(request.frame?.url, rendererUrl),
+      videoRequested: request.videoRequested,
+      audioRequested: request.audioRequested,
+      selected: selectedSource,
+    })
+    callback(grant)
   })
 }

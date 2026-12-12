@@ -1,0 +1,38 @@
+.capture-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid #ddd;
+}
+
+.capture-panel__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.capture-panel__hint {
+  color: #666;
+}
+
+.capture-panel__error {
+  margin: 0;
+  color: #b42318;
+}
+
+.capture-panel__status {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.capture-panel__status dt {
+  font-weight: 600;
+}
+
+.capture-panel__status dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}

@@ -1,8 +1,11 @@
+import { useState } from 'react'
+import type { CaptureSource } from '../../shared/api'
 import { formatVersions } from '../../shared/appInfo'
-import { SourcePicker } from './ui'
+import { CapturePanel, SourcePicker } from './ui'
 
 export function App(): React.JSX.Element {
   const { platform, versions, instance } = window.watchpair
+  const [source, setSource] = useState<CaptureSource | null>(null)
 
   return (
     <main style={{ fontFamily: 'system-ui, sans-serif', padding: 24 }}>
@@ -11,7 +14,8 @@ export function App(): React.JSX.Element {
       <p>
         {platform} · {formatVersions(versions)}
       </p>
-      <SourcePicker />
+      <SourcePicker onSelected={setSource} />
+      <CapturePanel source={source} />
     </main>
   )
 }
