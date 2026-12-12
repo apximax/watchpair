@@ -102,6 +102,11 @@ src/renderer/src/
   The installer is a workflow artifact `watchpair-win-<version>-<sha7>`, downloadable with `gh run download`. A `prune` job keeps only the **2 latest** artifacts.
 
 - **macOS `.dmg`: locally only**, with `npm run dist:mac` → `dist/watchpair-<version>-arm64.dmg`. It is never built in CI, because macOS minutes cost ~6× Windows.
+- **Releases** (GitHub Releases in this private repo):
+  - Versions: test builds are betas of the next version (`0.1.0-beta.1`, `-beta.2`, …); the MVP (M5) is `0.1.0`.
+  - Cut one: bump with `npm version <v> --no-git-tag-version` in a PR and merge it; on main run `npm run dist:mac`; then `gh release create v<v> --target main --prerelease --title "watchpair <v>" --notes-file <notes> dist/watchpair-<v>-arm64.dmg`.
+  - Creating the release creates the tag; the tag runs "Build Windows", which attaches the `.exe` to the same release (and creates the release if the tag was pushed by hand).
+  - Notes: what is in it, install steps (SmartScreen "Run anyway"; macOS "Open Anyway" and permissions), known limits. Test with `docs/testing/two-machine.md`.
 - **Signing:**
   - Windows builds are unsigned. On first run, SmartScreen needs "More info → Run anyway".
   - macOS builds are signed with the local self-signed identity **"watchpair Local Signing"**. There is no hardened runtime and no notarization. A downloaded `.dmg` needs System Settings → Privacy & Security → "Open Anyway".
