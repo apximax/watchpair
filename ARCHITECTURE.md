@@ -61,7 +61,7 @@ Main and renderer talk through a typed preload bridge (`contextBridge`). The ren
   - Builds are signed with a stable self-signed certificate. Ad-hoc signatures change on every build, which resets the Screen Recording and System Audio permissions.
   - In dev, the permissions apply to the terminal or IDE.
 - **Windows:** WASAPI loopback captures the whole system mix, including voice chat apps. Per-application capture is post-MVP.
-- **Distribution:** CI builds, sent to the other person by hand. Auto-update is post-MVP (through a public releases-only repo, because this repo is private).
+- **Distribution:** the Windows `.exe` comes from CI (only the 2 latest artifacts are kept), and the macOS `.dmg` is built locally. Both are sent to the other person by hand. Auto-update is post-MVP (through a public releases-only repo, because this repo is private).
 
 ## Dev setup
 
