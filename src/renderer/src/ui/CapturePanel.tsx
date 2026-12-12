@@ -1,6 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import type { CaptureSource } from '../../../shared/api'
-import { describeStream, startCapture, stopCapture, type StreamInfo } from '../media'
+import {
+  describeStream,
+  initialAudioActivity,
+  monitorAudioLevel,
+  nextAudioActivity,
+  startCapture,
+  stopCapture,
+  type AudioActivity,
+  type StreamInfo,
+} from '../media'
 import './CapturePanel.css'
 
 interface CapturePanelProps {
@@ -8,26 +17,33 @@ interface CapturePanelProps {
   source: CaptureSource | null
 }
 
+const AUDIO_SETTINGS_HINT =
+  'System Settings → Privacy & Security → Screen & System Audio Recording → watchpair'
+
 /** Starts/stops capture of the selected source and shows the state of its tracks. */
 export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
   const streamRef = useRef<MediaStream | null>(null)
+  const stopMonitorRef = useRef<(() => void) | null>(null)
   const [info, setInfo] = useState<StreamInfo | null>(null)
+  const [audio, setAudio] = useState<AudioActivity | null>(null)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const stop = (): void => {
+  const release = (): void => {
+    stopMonitorRef.current?.()
+    stopMonitorRef.current = null
     if (streamRef.current) stopCapture(streamRef.current)
     streamRef.current = null
+  }
+
+  const stop = (): void => {
+    release()
     setInfo(null)
+    setAudio(null)
   }
 
   // A new source (or unmount) ends the current capture.
-  useEffect(() => {
-    return () => {
-      if (streamRef.current) stopCapture(streamRef.current)
-      streamRef.current = null
-    }
-  }, [source?.id])
+  useEffect(() => release, [source?.id])
 
   const start = async (): Promise<void> => {
     stop()
@@ -39,6 +55,22 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
       const refresh = (): void => setInfo(describeStream(stream))
       for (const track of stream.getTracks()) track.addEventListener('ended', refresh)
       refresh()
+
+      const [audioTrack] = stream.getAudioTracks()
+      if (audioTrack) {
+        const reading = (peak: number) => ({
+          now: performance.now(),
+          peak,
+          ended: audioTrack.readyState === 'ended',
+        })
+        setAudio(nextAudioActivity(initialAudioActivity(performance.now()), reading(0)))
+        audioTrack.addEventListener('ended', () =>
+          setAudio((s) => s && nextAudioActivity(s, reading(0))),
+        )
+        stopMonitorRef.current = monitorAudioLevel(audioTrack, (peak) =>
+          setAudio((s) => s && nextAudioActivity(s, reading(peak))),
+        )
+      }
     } catch (e) {
       setError(e instanceof Error ? `${e.name}: ${e.message}` : String(e))
     } finally {
@@ -76,11 +108,51 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
           <dt>Audio</dt>
           <dd data-testid="audio-status">
             {info.audio
-              ? `${info.audio.label || 'system audio'} · ${info.audio.readyState}`
+              ? `${info.audio.label || 'system audio'} · ${info.audio.readyState}${audioSuffix(audio)}`
               : 'no audio track'}
           </dd>
         </dl>
       )}
+
+      {info && <AudioWarning hasTrack={info.audio !== null} activity={audio} />}
     </section>
   )
+}
+
+function audioSuffix(activity: AudioActivity | null): string {
+  switch (activity?.status) {
+    case 'active':
+      return ' · signal ok'
+    case 'waiting':
+    case 'silent':
+      return ' · waiting for sound…'
+    default:
+      return ''
+  }
+}
+
+function AudioWarning({
+  hasTrack,
+  activity,
+}: {
+  hasTrack: boolean
+  activity: AudioActivity | null
+}): React.JSX.Element | null {
+  if (!hasTrack || activity?.status === 'ended') {
+    return (
+      <p className="capture-panel__error" data-testid="audio-warning">
+        {hasTrack ? 'System audio stopped.' : 'No system audio is being captured.'} The other person
+        will get video without sound. Check {AUDIO_SETTINGS_HINT}, then start capture again.
+      </p>
+    )
+  }
+  if (activity?.status === 'silent') {
+    return (
+      <p className="capture-panel__warning" data-testid="audio-warning">
+        No system audio detected yet. If something is playing and you still see this, audio may not
+        be captured: check {AUDIO_SETTINGS_HINT}.
+      </p>
+    )
+  }
+  return null
 }
