@@ -8,5 +8,6 @@ export {
   type AudioActivityStatus,
 } from './audioActivity'
 export { monitorAudioLevel } from './audioMonitor'
+export { METER_FLOOR_DB, peakToPercent } from './level'
 export { startCapture, stopCapture, SYSTEM_AUDIO_CONSTRAINTS } from './capture'
 export { describeStream, type StreamInfo } from './streamInfo'

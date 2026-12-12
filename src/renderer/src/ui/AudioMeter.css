@@ -1,0 +1,14 @@
+.audio-meter {
+  width: 240px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #e4e4e7;
+}
+
+.audio-meter__fill {
+  height: 100%;
+  background: linear-gradient(90deg, #16a34a 0%, #16a34a 70%, #eab308 85%, #dc2626 100%);
+  background-size: 240px 100%;
+  transition: width 120ms linear;
+}
