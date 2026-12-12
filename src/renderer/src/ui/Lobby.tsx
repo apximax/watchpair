@@ -27,7 +27,7 @@ export function Lobby({
   onShareAgain,
   onWatch,
 }: LobbyProps): React.JSX.Element {
-  const { status, peerSharing, peerLeftAt } = session
+  const { status, peerSharing, peerLeftAt, error } = session
   const connected = status === 'connected'
   const peerShares = peerSharing !== null
   const { copied, copy } = useCopy()
@@ -113,7 +113,14 @@ export function Lobby({
         </div>
       )}
 
-      {hintDue && !connected && (
+      {error === 'room-full' && (
+        <div className="note note--error" role="alert">
+          <b>This session is full.</b> Two people are already in it. Check the code, or ask for a
+          new one.
+        </div>
+      )}
+
+      {(hintDue || error === 'relay-failed') && !connected && error !== 'room-full' && (
         <div className="note lobby__hint" role="status">
           <b>Peer not showing up?</b> You use {SIGNALING_NAME} signaling: make sure the other person
           uses the same. If relays are blocked on your network, manual connection is coming soon.
@@ -126,7 +133,7 @@ export function Lobby({
             Leave
           </button>
           <span className="lobby__spacer" />
-          {lastSource && (
+          {lastSource && error !== 'room-full' && (
             <button
               type="button"
               className="btn lobby__again"
@@ -138,19 +145,21 @@ export function Lobby({
               Share again <small>{lastSource.name}</small>
             </button>
           )}
-          <button
-            type="button"
-            className="btn btn--primary"
-            disabled={peerShares}
-            onClick={onShare}
-          >
-            Share screen
-          </button>
+          {error !== 'room-full' && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              disabled={peerShares}
+              onClick={onShare}
+            >
+              Share screen
+            </button>
+          )}
         </div>
         <p className="lobby__caption muted">
           {peerShares
             ? 'Peer is sharing. Only one stream at a time.'
-            : connected
+            : connected || error === 'room-full'
               ? ''
               : 'You can pick what to share now.'}
         </p>

@@ -2,14 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatVersions } from '../../shared/appInfo'
 import type { ScreenPermission } from '../../shared/permissions'
 import {
-  createLocalSession,
+  createSignalingSession,
   formatSessionCode,
   generateSessionCode,
   type Session,
   type SessionSnapshot,
 } from './session'
+import { createNostrSignaling } from './signaling'
 import { AppHeader, ChooseSource, Lobby, PermissionBanner, StartScreen } from './ui'
 import './App.css'
+
+/** Nostr is the default backend; MQTT becomes a setting in #22. */
+const signaling = createNostrSignaling()
 
 type Screen = { name: 'start' } | { name: 'lobby' } | { name: 'choose'; autoPickLast: boolean }
 
@@ -52,10 +56,7 @@ export function App(): React.JSX.Element {
         ) : screen.name === 'lobby' ? (
           <Lobby
             session={snapshot}
-            onLeave={() => {
-              leave()
-              setScreen({ name: 'start' })
-            }}
+            onLeave={() => void leave().then(() => setScreen({ name: 'start' }))}
             onShare={() => setScreen({ name: 'choose', autoPickLast: false })}
             onShareAgain={() => setScreen({ name: 'choose', autoPickLast: true })}
             onWatch={() => {}}
@@ -72,12 +73,12 @@ export function App(): React.JSX.Element {
   )
 }
 
-/** The current session and its latest snapshot. Signaling-backed sessions come with #11. */
+/** The current session and its latest snapshot. */
 function useSession(): {
   session: Session | null
   snapshot: SessionSnapshot | null
   start: (code: string) => void
-  leave: () => void
+  leave: () => Promise<void>
 } {
   const [session, setSession] = useState<Session | null>(null)
   const [snapshot, setSnapshot] = useState<SessionSnapshot | null>(null)
@@ -91,13 +92,18 @@ function useSession(): {
   }, [session])
 
   const start = (code: string): void => {
-    session?.leave()
-    setSession(createLocalSession(code))
+    void session?.leave()
+    setSession(createSignalingSession(code, signaling))
   }
-  const leave = (): void => {
-    session?.leave()
+  const leave = async (): Promise<void> => {
+    const current = session
     setSession(null)
     setSnapshot(null)
+    await current?.leave().catch(() => {})
+    // Trystero keeps this page's peer id across rooms, and the other side does not take the
+    // same peer id back after it left, so a later join from this page would never connect.
+    // A reload gives the page a fresh peer id (theme and last source survive in storage).
+    window.location.reload()
   }
   return { session, snapshot, start, leave }
 }
