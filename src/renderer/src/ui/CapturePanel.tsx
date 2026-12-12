@@ -10,6 +10,8 @@ import {
   type AudioActivity,
   type StreamInfo,
 } from '../media'
+import { AudioMeter } from './AudioMeter'
+import { CapturePreview } from './CapturePreview'
 import './CapturePanel.css'
 
 interface CapturePanelProps {
@@ -26,6 +28,8 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
   const stopMonitorRef = useRef<(() => void) | null>(null)
   const [info, setInfo] = useState<StreamInfo | null>(null)
   const [audio, setAudio] = useState<AudioActivity | null>(null)
+  const [stream, setStream] = useState<MediaStream | null>(null)
+  const [peak, setPeak] = useState(0)
   const [starting, setStarting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -40,10 +44,21 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
     release()
     setInfo(null)
     setAudio(null)
+    setStream(null)
+    setPeak(0)
   }
 
-  // A new source (or unmount) ends the current capture.
-  useEffect(() => release, [source?.id])
+  // A new source (or unmount) ends the current capture and clears what it showed.
+  useEffect(
+    () => () => {
+      release()
+      setInfo(null)
+      setAudio(null)
+      setStream(null)
+      setPeak(0)
+    },
+    [source?.id],
+  )
 
   const start = async (): Promise<void> => {
     stop()
@@ -52,6 +67,7 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
     try {
       const stream = await startCapture()
       streamRef.current = stream
+      setStream(stream)
       const refresh = (): void => setInfo(describeStream(stream))
       for (const track of stream.getTracks()) track.addEventListener('ended', refresh)
       refresh()
@@ -67,9 +83,10 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
         audioTrack.addEventListener('ended', () =>
           setAudio((s) => s && nextAudioActivity(s, reading(0))),
         )
-        stopMonitorRef.current = monitorAudioLevel(audioTrack, (peak) =>
-          setAudio((s) => s && nextAudioActivity(s, reading(peak))),
-        )
+        stopMonitorRef.current = monitorAudioLevel(audioTrack, (level) => {
+          setPeak(level)
+          setAudio((s) => s && nextAudioActivity(s, reading(level)))
+        })
       }
     } catch (e) {
       setError(e instanceof Error ? `${e.name}: ${e.message}` : String(e))
@@ -110,9 +127,12 @@ export function CapturePanel({ source }: CapturePanelProps): React.JSX.Element {
             {info.audio
               ? `${info.audio.label || 'system audio'} · ${info.audio.readyState}${audioSuffix(audio)}`
               : 'no audio track'}
+            {info.audio?.readyState === 'live' && <AudioMeter peak={peak} />}
           </dd>
         </dl>
       )}
+
+      {capturing && stream && <CapturePreview stream={stream} />}
 
       {info && <AudioWarning hasTrack={info.audio !== null} activity={audio} />}
     </section>
