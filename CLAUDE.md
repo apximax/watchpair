@@ -11,6 +11,7 @@ A desktop app (Electron) for watching together. Two peers join a session by a co
 | --------------------------------- | --------------------------------------------------------- |
 | `npm install`                     | Install dependencies (npm only, no pnpm or yarn)          |
 | `npm run dev`                     | Run the app with hot reload (electron-vite)               |
+| `npm run dev:a` / `dev:b`         | Two instances side by side, one per terminal (see below)  |
 | `npm run build`                   | Type-check, then build to `out/`                          |
 | `npm start`                       | Run the built app from `out/`                             |
 | `npm run lint`                    | ESLint                                                    |
@@ -19,6 +20,21 @@ A desktop app (Electron) for watching together. Two peers join a session by a co
 | `npm test`                        | Vitest, `src/**/*.test.ts`                                |
 
 Before a PR, run all of: lint, format:check, typecheck, test, build.
+
+### Two instances on one machine
+
+Run `npm run dev:a` in one terminal and `npm run dev:b` in another. These scripts pass `--instance=<id>` to Electron (`src/shared/instance.ts`). Each instance then has:
+
+- its own user data in `<appData>/watchpair-<id>`;
+- the window title `watchpair [<id>]`;
+- `window.watchpair.instance` set to its id.
+
+The second dev server takes the next free port by itself. A source edit restarts both apps.
+
+- Use these for local P2P testing between two peers.
+- Extra Electron flags go after the script, e.g. `npm run dev:b -- --remote-debugging-port=9223`.
+- A packaged build accepts the same flag: `watchpair --instance=b`.
+- A future `app.requestSingleInstanceLock()` must not block a second instance that has a different id.
 
 ## Layout
 
