@@ -2,6 +2,8 @@
 export interface WatchpairApi {
   platform: string
   versions: RuntimeVersions
+  /** Instance id from `--instance=<id>`, or null for the default instance. */
+  instance: string | null
 }
 
 export interface RuntimeVersions {
