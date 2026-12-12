@@ -15,13 +15,14 @@ In:
   - Under load, keep the frame rate and drop resolution.
 - Sessions by a 12-character code (e.g. `K7QM-9XHP-2RTD`).
   - At most 2 peers per session.
-  - Either peer can stream, one at a time.
+  - Either peer can stream, one at a time. Roles do not switch mid-stream: the streamer stops first.
 - Signaling over public infrastructure.
   - Trystero over Nostr relays; MQTT as a setting.
   - Public STUN servers.
   - A manual copy-paste fallback (offer/answer text blobs).
-- Viewer window with fullscreen and a volume control.
-- Streamer bar with a "stop" button.
+- Viewer view in the main window, with fullscreen and a volume control. The viewer can stop watching, which pauses sending.
+- Streamer view with a "stop" button, hidden from capture, plus a tray / menu bar icon while sharing.
+- System notifications for session events when the window is not focused.
 - Connection status indicator.
 - Auto-reconnect for about 30 s.
 - Builds (decided 2026-12-12, to stay within the free Actions tier):
@@ -63,7 +64,7 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
 - Session codes: generate them, let the user enter one, and validate the format.
 - Session limit of 2 peers; a third peer is rejected.
 - Send the captured stream to the peer.
-- Viewer window: fullscreen and volume.
+- Viewer view in the main window: fullscreen and volume.
 - Connection status indicator.
 - First real test: Mac ↔ Windows 11 machine.
 
@@ -83,7 +84,9 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
 
 - Manual signaling fallback: compressed offer/answer text blobs, with no relays.
 - MQTT signaling as a setting.
-- Switch roles: the viewer becomes the streamer without leaving the session.
+- Tray / menu bar icon while sharing.
+- The viewer can stop watching: the streamer pauses sending until they watch again.
+- System notifications for session events.
 - Auto-reconnect on drop: for about 30 s, with a "Reconnecting…" state. After that, end the session with a message.
 
 ### M5: MVP release
@@ -100,6 +103,8 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
 5. Auto-update through a separate public releases-only repository.
 6. Experimental 4K60 mode.
 7. Optional: a paid Apple Developer ID (notarization) and Windows code signing, if the app is shared beyond friends.
+8. Switch roles without leaving the session (#23).
+9. Small conveniences: a global hotkey to stop or show, a `watchpair://join/<code>` link, peer nicknames.
 
 ## Known risks
 
