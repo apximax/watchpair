@@ -2,7 +2,17 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Signaling, SignalingError, SignalingRoom } from '../signaling'
 import { createSignalingSession } from './signalingSession'
 
+/** A stand-in for RTCPeerConnection: its state can be changed and fires connectionstatechange. */
+class FakeConnection extends EventTarget {
+  connectionState: RTCPeerConnectionState = 'connected'
+  set(state: RTCPeerConnectionState): void {
+    this.connectionState = state
+    this.dispatchEvent(new Event('connectionstatechange'))
+  }
+}
+
 function fakeSignaling(ready: Promise<void> = Promise.resolve()) {
+  const connections = new Map<string, FakeConnection>()
   const on = <T>() => {
     const set = new Set<(v: T) => void>()
     return {
@@ -23,10 +33,11 @@ function fakeSignaling(ready: Promise<void> = Promise.resolve()) {
     onError: error.add,
     onMessage: () => () => {},
     onPeerStream: () => () => {},
+    connection: (peerId: string) => connections.get(peerId) ?? null,
     leave: vi.fn(async () => {}),
   } as unknown as SignalingRoom
   const signaling: Signaling = { name: 'nostr', join: vi.fn(() => room) }
-  return { signaling, room, join, leave, error }
+  return { signaling, room, join, leave, error, connections }
 }
 
 const flush = (): Promise<void> => new Promise((r) => setTimeout(r, 0))
@@ -96,5 +107,33 @@ describe('createSignalingSession', () => {
     await flush()
     expect(room.leave).toHaveBeenCalled()
     expect(listener).not.toHaveBeenCalled()
+  })
+
+  it('shows reconnecting while the WebRTC connection is down, and recovers', async () => {
+    const { signaling, join, connections } = fakeSignaling()
+    const pc = new FakeConnection()
+    connections.set('p1', pc)
+    const session = createSignalingSession('K7QM-9XHP-2RTD', signaling)
+    await flush()
+    join.fire('p1')
+    pc.set('disconnected')
+    expect(session.snapshot().status).toBe('reconnecting')
+    pc.set('connected')
+    expect(session.snapshot().status).toBe('connected')
+  })
+
+  it('shows disconnected when the connection fails, then waiting once the peer is gone', async () => {
+    const { signaling, join, leave, connections } = fakeSignaling()
+    const pc = new FakeConnection()
+    connections.set('p1', pc)
+    const session = createSignalingSession('K7QM-9XHP-2RTD', signaling, () => 77)
+    await flush()
+    join.fire('p1')
+    pc.set('failed')
+    expect(session.snapshot().status).toBe('disconnected')
+    leave.fire('p1')
+    expect(session.snapshot()).toMatchObject({ status: 'waiting', peerLeftAt: 77 })
+    pc.set('connected') // a late event from the old connection is ignored
+    expect(session.snapshot().status).toBe('waiting')
   })
 })

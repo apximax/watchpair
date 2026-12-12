@@ -1,5 +1,4 @@
-/** What the lobby (S2) shows; the session state machine (#15) will refine it. */
-export type LobbyStatus = 'joining' | 'waiting' | 'connected'
+import type { SessionStatus } from './status'
 
 /** The peer's share. `paused`: we pressed "Stop watching" (local now; #46 pauses the sender). */
 export interface PeerSharing {
@@ -21,7 +20,7 @@ export type SessionNotice = 'peer-shared-first'
 
 export interface SessionSnapshot {
   code: string
-  status: LobbyStatus
+  status: SessionStatus
   peerSharing: PeerSharing | null
   /** Set when the peer just left; the lobby shows a short notice. */
   peerLeftAt: number | null

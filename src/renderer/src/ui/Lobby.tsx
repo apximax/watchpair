@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CaptureSource } from '../../../shared/api'
-import { PEER_HINT_AFTER_MS, type SessionSnapshot } from '../session'
+import { isPeerPresent, PEER_HINT_AFTER_MS, type SessionSnapshot } from '../session'
 import { findLastSource, loadLastSource } from './lastSource'
 import { useCopy } from './useCopy'
 import './Lobby.css'
@@ -31,6 +31,7 @@ export function Lobby({
   const { t } = useT()
   const { status, peerSharing, peerLeftAt, error } = session
   const connected = status === 'connected'
+  const present = isPeerPresent(status)
   const peerShares = peerSharing !== null
   const { copied, copy } = useCopy()
   const lastSource = useLastSource()
@@ -82,20 +83,28 @@ export function Lobby({
           <span>
             {connected
               ? t('lobby.link.direct')
-              : status === 'joining'
-                ? t('lobby.link.joining')
-                : ''}
+              : status === 'reconnecting'
+                ? t('lobby.link.reconnecting')
+                : status === 'disconnected'
+                  ? t('lobby.link.lost')
+                  : status === 'joining'
+                    ? t('lobby.link.joining')
+                    : ''}
           </span>
         </div>
-        {connected ? (
+        {present ? (
           <div className="lobby__peer">
             <span className="lobby__avatar lobby__avatar--peer">{t('lobby.avatar.peer')}</span>
             <span className="lobby__who">
               <b>{t('lobby.peer')}</b>
               <span>
-                {peerShares
-                  ? t(peerSharing.paused ? 'lobby.peer.sharingPaused' : 'lobby.peer.sharing')
-                  : t('lobby.peer.connected')}
+                {status === 'reconnecting'
+                  ? t('lobby.peer.reconnecting')
+                  : status === 'disconnected'
+                    ? t('lobby.peer.lost')
+                    : peerShares
+                      ? t(peerSharing.paused ? 'lobby.peer.sharingPaused' : 'lobby.peer.sharing')
+                      : t('lobby.peer.connected')}
               </span>
             </span>
           </div>
@@ -122,7 +131,7 @@ export function Lobby({
         </div>
       )}
 
-      {(hintDue || error === 'relay-failed') && !connected && (
+      {(hintDue || error === 'relay-failed') && !present && (
         <div className="note lobby__hint" role="status">
           <b>{t('lobby.hint.title')}</b> {t('lobby.hint.text', { signaling: SIGNALING_NAME })}
         </div>
@@ -156,7 +165,7 @@ export function Lobby({
           </button>
         </div>
         <p className="lobby__caption muted">
-          {peerShares ? t('lobby.caption.peerShares') : connected ? '' : t('lobby.caption.canPick')}
+          {peerShares ? t('lobby.caption.peerShares') : present ? '' : t('lobby.caption.canPick')}
         </p>
       </footer>
     </div>

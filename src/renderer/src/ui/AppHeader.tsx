@@ -1,5 +1,5 @@
-import type { LobbyStatus } from '../session'
 import { LanguageSwitch } from './LanguageSwitch'
+import { StatusPill, type PillStatus } from './StatusPill'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCopy } from './useCopy'
 import './AppHeader.css'
@@ -13,17 +13,7 @@ interface AppHeaderProps {
   /** Session code chip; the lobby shows the code itself, so it passes none. */
   code?: string | null
   /** Session status pill; refined by the status indicator (#15). */
-  status?: HeaderStatus | null
-}
-
-/** The session status, or `full` when we were refused (two people already in). */
-export type HeaderStatus = LobbyStatus | 'full'
-
-const STATUS_TONE: Record<HeaderStatus, string> = {
-  joining: 'pill--warn',
-  waiting: 'pill--warn',
-  connected: '',
-  full: 'pill--bad',
+  status?: PillStatus | null
 }
 
 /** The top bar inside the window: brand, instance, session code and status, theme switch. */
@@ -46,9 +36,7 @@ export function AppHeader({ instance, meta, code, status }: AppHeaderProps): Rea
       )}
       <span className="app-header__spacer" />
       {meta && <span className="app-header__meta muted">{meta}</span>}
-      {status && (
-        <span className={`pill ${STATUS_TONE[status]}`}>{t(`header.status.${status}`)}</span>
-      )}
+      {status && <StatusPill status={status} />}
       <LanguageSwitch />
       <ThemeSwitch />
     </header>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useT } from '../i18n'
-import type { PeerSharing } from '../session'
+import type { PeerSharing, SessionStatus } from '../session'
+import { StatusPill } from './StatusPill'
 import { useIdle } from './useIdle'
 import { loadVolume, saveVolume, type VolumeSetting } from './volume'
 import './Viewer.css'
@@ -10,11 +11,12 @@ const IDLE_MS = 2500
 
 interface ViewerProps {
   sharing: PeerSharing
+  status: SessionStatus
   onStopWatching: () => void
 }
 
 /** Screen map S8: the peer's stream. Mockup: watchpair-design/sharing.html#s8. */
-export function Viewer({ sharing, onStopWatching }: ViewerProps): React.JSX.Element {
+export function Viewer({ sharing, status, onStopWatching }: ViewerProps): React.JSX.Element {
   const { t } = useT()
   const rootRef = useRef<HTMLDivElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -95,6 +97,7 @@ export function Viewer({ sharing, onStopWatching }: ViewerProps): React.JSX.Elem
       {fullscreen && escHint && <div className="viewer__esc">{t('viewer.escHint')}</div>}
 
       <div className="viewer__bar" onDoubleClick={(event) => event.stopPropagation()}>
+        <StatusPill status={status} />
         <span className="viewer__title">{t('viewer.sharing', { source: sharing.sourceName })}</span>
         <span className="viewer__spacer" />
         <button
