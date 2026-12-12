@@ -52,6 +52,7 @@ src/renderer/src/
   session/           Session code, 2-peer limit, roles, connection state, reconnect
   media/             Capture, audio checks, encoder settings, stats
   ui/                React screens and components
+    theme/           Design tokens (tokens.css), base styles (base.css), theme logic
 ```
 
 ## Conventions
@@ -68,6 +69,17 @@ src/renderer/src/
   - Conventional Commits.
   - PR bodies say `Closes #N`.
 - Code, comments, commits, PRs and issues are in English.
+
+## Design
+
+- **Screen map** (screens, states, transitions, issue per screen): https://apximax.github.io/watchpair-design/screens.html
+- **Themes and tokens**: https://apximax.github.io/watchpair-design/theme.html. Two themes, Night Aurora (default) and Cinema Glass, switched in the window header (and later in Settings).
+- The design site's source is the repo `apximax/watchpair-design`, checked out at `~/my-projects/watchpair-design`. Read the files there rather than fetching the site.
+- Before UI work, check the screen map for that screen. For a complex screen (lobby, viewer, "You're sharing"), first mock it in the theme on the design site and agree it with the user; simple screens go straight to code.
+- Styles use only the tokens from `ui/theme/tokens.css` (colours, radii, fonts) and the base classes from `ui/theme/base.css` (`.card`, `.btn`, `.btn--primary|--ghost|--danger`, `.input`, `.tabs`, `.pill`, `.note`, `.note--error`). No colour literals outside `tokens.css`: `ui/theme/colors.test.ts` fails on them.
+- System fonts only (SF Pro / Segoe UI); no font files.
+- When a token changes, change it in both `ui/theme/tokens.css` and the design site's `assets/tokens.css`.
+- If the implementation diverges from the screen map, update the design site in the same task.
 
 ## Builds
 
