@@ -1,9 +1,7 @@
 .capture-panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding-top: 16px;
-  border-top: 1px solid #ddd;
+  gap: 14px;
 }
 
 .capture-panel__actions {
@@ -12,41 +10,23 @@
   gap: 12px;
 }
 
-.capture-panel__hint {
-  color: #666;
-}
-
-.capture-panel__error {
-  margin: 0;
-  color: #b42318;
-}
-
 .capture-panel__status {
   display: grid;
   grid-template-columns: max-content 1fr;
-  gap: 4px 12px;
+  gap: 8px 16px;
   margin: 0;
 }
 
 .capture-panel__status dt {
-  font-weight: 600;
-}
-
-.capture-panel__status dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.capture-panel__warning {
-  margin: 0;
-  padding: 8px 12px;
-  border: 1px solid #f0c36d;
-  border-radius: 6px;
-  background: #fff8e6;
+  color: var(--muted);
 }
 
 .capture-panel__status dd {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }

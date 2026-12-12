@@ -1,14 +1,16 @@
 .audio-meter {
-  width: 240px;
+  flex: 1;
+  min-width: 160px;
+  max-width: 320px;
   height: 8px;
   overflow: hidden;
-  border-radius: 4px;
-  background: #e4e4e7;
+  border-radius: 999px;
+  background: var(--meter-off);
 }
 
 .audio-meter__fill {
   height: 100%;
-  background: linear-gradient(90deg, #16a34a 0%, #16a34a 70%, #eab308 85%, #dc2626 100%);
-  background-size: 240px 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--meter-on) 0%, var(--meter-on) 75%, var(--meter-hi) 100%);
   transition: width 120ms linear;
 }

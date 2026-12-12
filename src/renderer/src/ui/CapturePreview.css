@@ -1,8 +1,10 @@
 .capture-preview {
+  display: block;
   width: 100%;
-  max-width: 640px;
+  max-width: 720px;
   aspect-ratio: 16 / 9;
   object-fit: contain;
-  background: #000;
-  border-radius: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--thumb-bg);
 }

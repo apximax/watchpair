@@ -23,6 +23,8 @@ function createWindow(): void {
     width: 1100,
     height: 720,
     show: false,
+    // Dark like both themes' backdrops, so there is no white flash before the renderer paints.
+    backgroundColor: '#0a0b18',
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(__dirname, '../preload/index.js'),
