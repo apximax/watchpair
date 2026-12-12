@@ -1,0 +1,8 @@
+# Minimal config. Targets, Info.plist entries and signing come in #4 and #5.
+appId: com.apximax.watchpair
+productName: watchpair
+directories:
+  buildResources: build
+files:
+  - out/**
+  - package.json

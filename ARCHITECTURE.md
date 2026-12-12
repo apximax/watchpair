@@ -35,13 +35,13 @@ Rejected:
 
 ## Modules
 
-| Module | Process | Responsibility |
-|---|---|---|
-| `main` | main | App lifecycle and windows. Lists capture sources (`desktopCapturer.getSources`). Display-media request handler: `{ video: source, audio: 'loopback' }`. macOS permission checks (Screen Recording, System Audio Recording). |
+| Module      | Process  | Responsibility                                                                                                                                                                                                                           |
+| ----------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main`      | main     | App lifecycle and windows. Lists capture sources (`desktopCapturer.getSources`). Display-media request handler: `{ video: source, audio: 'loopback' }`. macOS permission checks (Screen Recording, System Audio Recording).              |
 | `signaling` | renderer | A `Signaling` interface (join a room, exchange offer/answer/ICE, peer join and leave events) with three implementations: `nostr` (default), `mqtt` and `manual` (copy-paste blobs). Nothing outside this module knows which one is used. |
-| `session` | renderer | Session code (generate and validate). Peer limit of 2. Streamer and viewer roles, and switching between them. Connection state machine: idle → connecting → connected → reconnecting → closed. Auto-reconnect. |
-| `media` | renderer | Capture through `getDisplayMedia` and a check that the audio track is live. Sender parameters: bitrate, fps, `degradationPreference`, `contentHint`, codec preferences. Stats collection (`getStats`). |
-| `ui` | renderer | React screens: start (create or enter a code, manual mode), source picker, streamer bar, viewer window (fullscreen, volume), status indicator. |
+| `session`   | renderer | Session code (generate and validate). Peer limit of 2. Streamer and viewer roles, and switching between them. Connection state machine: idle → connecting → connected → reconnecting → closed. Auto-reconnect.                           |
+| `media`     | renderer | Capture through `getDisplayMedia` and a check that the audio track is live. Sender parameters: bitrate, fps, `degradationPreference`, `contentHint`, codec preferences. Stats collection (`getStats`).                                   |
+| `ui`        | renderer | React screens: start (create or enter a code, manual mode), source picker, streamer bar, viewer window (fullscreen, volume), status indicator.                                                                                           |
 
 Main and renderer talk through a typed preload bridge (`contextBridge`). The renderer runs with `contextIsolation: true` and `nodeIntegration: false`.
 
