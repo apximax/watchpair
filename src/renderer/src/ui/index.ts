@@ -1,2 +1,2 @@
 // ui: React screens and components. See ARCHITECTURE.md.
-export {}
+export { SourcePicker } from './SourcePicker'
