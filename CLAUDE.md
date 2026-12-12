@@ -21,6 +21,8 @@ A desktop app (Electron) for watching together. Two peers join a session by a co
 
 Before a PR, run all of: lint, format:check, typecheck, test, build.
 
+CI (`.github/workflows/ci.yml`) runs the same checks on every PR and on pushes to main. Merge a PR only when it is green.
+
 ### Two instances on one machine
 
 Run `npm run dev:a` in one terminal and `npm run dev:b` in another. These scripts pass `--instance=<id>` to Electron (`src/shared/instance.ts`). Each instance then has:
