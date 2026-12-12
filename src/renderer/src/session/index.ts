@@ -13,7 +13,6 @@ export {
 export {
   PEER_HINT_AFTER_MS,
   peerHintDue,
-  type LobbyStatus,
   type LocalSharing,
   type PeerSharing,
   type SessionError,
@@ -22,3 +21,4 @@ export {
   type SessionSnapshot,
 } from './lobby'
 export { createSignalingSession } from './signalingSession'
+export { isPeerPresent, nextStatus, type SessionStatus, type StatusEvent } from './status'

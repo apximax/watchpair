@@ -9,7 +9,7 @@
   "theme.switch.title": "Switch to {next}",
   "theme.name.night-aurora": "Night Aurora",
   "theme.name.cinema-glass": "Cinema Glass",
-  "header.status.joining": "Joining…",
+  "header.status.joining": "Connecting…",
   "header.status.waiting": "Waiting for peer",
   "header.status.connected": "Connected",
   "header.copyCode": "Copy the session code",
@@ -133,5 +133,15 @@
   "full.text": "Two people are already in it. Check the code, or ask the other person for a new one.",
   "full.code": "Code: {code}",
   "full.seats": "{taken}/{total} seats taken",
-  "full.back": "Back to start"
+  "full.back": "Back to start",
+  "header.status.reconnecting": "Reconnecting…",
+  "header.status.disconnected": "Disconnected",
+  "lobby.link.reconnecting": "reconnecting…",
+  "lobby.link.lost": "connection lost",
+  "lobby.peer.reconnecting": "reconnecting…",
+  "lobby.peer.lost": "connection lost",
+  "sharing.reconnecting": "Reconnecting…",
+  "sharing.reconnectingSub": "Capture keeps running; the stream resumes by itself",
+  "sharing.lost": "Connection lost",
+  "sharing.lostSub": "Waiting for the peer to come back"
 }

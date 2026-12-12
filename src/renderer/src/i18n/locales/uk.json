@@ -135,5 +135,15 @@
   "full.text": "У ній уже двоє. Перевірте код або попросіть в іншої людини новий.",
   "full.code": "Код: {code}",
   "full.seats": "Зайнято місць: {taken}/{total}",
-  "full.back": "На початок"
+  "full.back": "На початок",
+  "header.status.reconnecting": "Перепідключення…",
+  "header.status.disconnected": "Зв’язок втрачено",
+  "lobby.link.reconnecting": "перепідключення…",
+  "lobby.link.lost": "зв’язок втрачено",
+  "lobby.peer.reconnecting": "перепідключення…",
+  "lobby.peer.lost": "зв’язок втрачено",
+  "sharing.reconnecting": "Перепідключення…",
+  "sharing.reconnectingSub": "Захоплення триває, трансляція відновиться сама",
+  "sharing.lost": "Зв’язок втрачено",
+  "sharing.lostSub": "Чекаємо, поки учасник повернеться"
 }

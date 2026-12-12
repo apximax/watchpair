@@ -124,12 +124,14 @@ export function App(): React.JSX.Element {
         ) : view === 'sharing' && snapshot.localSharing ? (
           <SharingView
             sharing={snapshot.localSharing}
+            status={snapshot.status}
             onChangeSource={() => setScreen({ name: 'choose', autoPickLast: false, change: true })}
             onStop={() => session.stopSharing()}
           />
         ) : view === 'viewer' && snapshot.peerSharing ? (
           <Viewer
             sharing={snapshot.peerSharing}
+            status={snapshot.status}
             onStopWatching={() => session.setWatching(false)}
           />
         ) : (

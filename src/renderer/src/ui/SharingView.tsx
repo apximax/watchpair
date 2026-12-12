@@ -1,11 +1,12 @@
 import { useT } from '../i18n'
 import { describeStream, formatAudio } from '../media'
-import type { LocalSharing } from '../session'
+import type { LocalSharing, SessionStatus } from '../session'
 import { CapturePreview } from './CapturePreview'
 import './SharingView.css'
 
 interface SharingViewProps {
   sharing: LocalSharing
+  status: SessionStatus
   onChangeSource: () => void
   onStop: () => void
 }
@@ -13,6 +14,7 @@ interface SharingViewProps {
 /** Screen map S7: what the streamer sees. Mockup: watchpair-design/sharing.html#s7. */
 export function SharingView({
   sharing,
+  status,
   onChangeSource,
   onStop,
 }: SharingViewProps): React.JSX.Element {
@@ -47,7 +49,17 @@ export function SharingView({
       <section className="sharing__side">
         <div className="sharing__peer card">
           <span className="sharing__avatar">{t('lobby.avatar.peer')}</span>
-          {sharing.live ? (
+          {status === 'reconnecting' ? (
+            <span className="sharing__who">
+              <b>{t('sharing.reconnecting')}</b>
+              <span>{t('sharing.reconnectingSub')}</span>
+            </span>
+          ) : status === 'disconnected' ? (
+            <span className="sharing__who">
+              <b>{t('sharing.lost')}</b>
+              <span>{t('sharing.lostSub')}</span>
+            </span>
+          ) : sharing.live ? (
             <span className="sharing__who">
               <b>{t('sharing.peerWatching')}</b>
               <span>{t('sharing.peerWatchingSub')}</span>

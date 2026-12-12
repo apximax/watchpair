@@ -1,5 +1,6 @@
 import type { Signaling, SignalingData } from '../signaling'
 import type { LocalSharing, Session, SessionSnapshot } from './lobby'
+import { nextStatus, type StatusEvent } from './status'
 
 /** Control channel for the sharing protocol (Trystero action names are short). */
 const SHARE_CHANNEL = 'share'
@@ -66,6 +67,20 @@ export function createSignalingSession(
     for (const listener of listeners) listener(state)
   }
 
+  /** Feeds the state machine; other fields can change in the same update. */
+  const step = (event: StatusEvent, patch: Partial<SessionSnapshot> = {}): void =>
+    update({ ...patch, status: nextStatus(state.status, event) })
+
+  /** Per-peer listeners on the WebRTC connection (disconnected → reconnecting, failed → …). */
+  const unwatch = new Map<string, () => void>()
+  const watchConnection = (peerId: string): void => {
+    const connection = room.connection(peerId)
+    if (!connection || unwatch.has(peerId)) return
+    const onChange = (): void => step({ type: 'connection', state: connection.connectionState })
+    connection.addEventListener('connectionstatechange', onChange)
+    unwatch.set(peerId, () => connection.removeEventListener('connectionstatechange', onChange))
+  }
+
   const room = signaling.join(code)
 
   const send = (message: ShareMessage, peerId?: string): void => {
@@ -91,31 +106,32 @@ export function createSignalingSession(
   }
 
   void room.ready().then(
-    () => {
-      if (state.status === 'joining') update({ status: peers.size > 0 ? 'connected' : 'waiting' })
-    },
+    () => step({ type: 'ready' }),
     () => update({ error: 'relay-failed' }),
   )
 
   room.onPeerJoin((peerId) => {
     peers.add(peerId)
+    watchConnection(peerId)
     const share = state.localSharing
     if (share) {
       // "Share when peer joins": the waiting share goes out now.
       announce(share, peerId)
-      update({ status: 'connected', error: null, localSharing: { ...share, live: true } })
+      step({ type: 'peer-joined' }, { error: null, localSharing: { ...share, live: true } })
     } else {
-      update({ status: 'connected', error: null })
+      step({ type: 'peer-joined' }, { error: null })
     }
   })
 
   room.onPeerLeave((peerId) => {
     if (!peers.delete(peerId)) return
+    unwatch.get(peerId)?.()
+    unwatch.delete(peerId)
     if (peers.size > 0) return
     pendingPeerStream = null
     // Our share stops with the peer gone (they can't watch it any more).
     endLocal(false)
-    update({ status: 'waiting', peerSharing: null, peerLeftAt: now() })
+    step({ type: 'peer-left', peersLeft: 0 }, { peerSharing: null, peerLeftAt: now() })
   })
 
   room.onError((error) => {
@@ -161,6 +177,7 @@ export function createSignalingSession(
     },
     leave() {
       endLocal(true)
+      for (const stop of unwatch.values()) stop()
       left = true
       listeners.clear()
       return room.leave()
