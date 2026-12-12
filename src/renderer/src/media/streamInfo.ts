@@ -59,20 +59,18 @@ export function describeStream(stream: StreamLike): StreamInfo {
   }
 }
 
-/** Short audio format for display, e.g. "stereo · 48 kHz"; null when nothing is known. */
+/** Audio format for display: channel layout and sample rate in kHz; null when nothing is known. */
+export interface AudioFormat {
+  channels: 'mono' | 'stereo' | number | null
+  kHz: number | null
+}
+
 export function formatAudio(audio: {
   channelCount: number | null
   sampleRate: number | null
-}): string | null {
+}): AudioFormat | null {
   const channels =
-    audio.channelCount === 1
-      ? 'mono'
-      : audio.channelCount === 2
-        ? 'stereo'
-        : audio.channelCount
-          ? `${audio.channelCount} ch`
-          : null
-  const rate = audio.sampleRate ? `${Math.round(audio.sampleRate / 100) / 10} kHz` : null
-  const parts = [channels, rate].filter((p): p is string => p !== null)
-  return parts.length > 0 ? parts.join(' · ') : null
+    audio.channelCount === 1 ? 'mono' : audio.channelCount === 2 ? 'stereo' : audio.channelCount
+  const kHz = audio.sampleRate ? Math.round(audio.sampleRate / 100) / 10 : null
+  return channels === null && kHz === null ? null : { channels, kHz }
 }

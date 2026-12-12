@@ -41,9 +41,15 @@ describe('describeStream', () => {
 
 describe('formatAudio', () => {
   it('names channel layouts and the sample rate', () => {
-    expect(formatAudio({ channelCount: 2, sampleRate: 48000 })).toBe('stereo · 48 kHz')
-    expect(formatAudio({ channelCount: 1, sampleRate: 44100 })).toBe('mono · 44.1 kHz')
-    expect(formatAudio({ channelCount: 6, sampleRate: null })).toBe('6 ch')
+    expect(formatAudio({ channelCount: 2, sampleRate: 48000 })).toEqual({
+      channels: 'stereo',
+      kHz: 48,
+    })
+    expect(formatAudio({ channelCount: 1, sampleRate: 44100 })).toEqual({
+      channels: 'mono',
+      kHz: 44.1,
+    })
+    expect(formatAudio({ channelCount: 6, sampleRate: null })).toEqual({ channels: 6, kHz: null })
   })
 
   it('returns null when nothing is known', () => {

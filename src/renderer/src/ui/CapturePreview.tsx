@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import './CapturePreview.css'
+import { useT } from '../i18n'
 
 interface CapturePreviewProps {
   stream: MediaStream
@@ -9,6 +10,7 @@ interface CapturePreviewProps {
 
 /** Muted local preview of the captured stream (muted so audio isn't played a second time). */
 export function CapturePreview({ stream, resolution }: CapturePreviewProps): React.JSX.Element {
+  const { t } = useT()
   const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
@@ -30,7 +32,9 @@ export function CapturePreview({ stream, resolution }: CapturePreviewProps): Rea
         muted
         playsInline
       />
-      <span className="capture-preview__badge capture-preview__badge--live">Preview · muted</span>
+      <span className="capture-preview__badge capture-preview__badge--live">
+        {t('preview.badge')}
+      </span>
       {resolution && (
         <span className="capture-preview__badge capture-preview__badge--res mono">
           {resolution}

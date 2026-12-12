@@ -3,11 +3,6 @@ export const THEMES = ['night-aurora', 'cinema-glass'] as const
 export type Theme = (typeof THEMES)[number]
 
 export const DEFAULT_THEME: Theme = 'night-aurora'
-export const THEME_LABELS: Record<Theme, string> = {
-  'night-aurora': 'Night Aurora',
-  'cinema-glass': 'Cinema Glass',
-}
-
 /** localStorage key. Each instance (`--instance`) has its own user data, so its own choice. */
 export const THEME_STORAGE_KEY = 'watchpair.theme'
 

@@ -1,5 +1,6 @@
 import type { CaptureSource } from '../../../shared/api'
 import './SourceGrid.css'
+import { useT } from '../i18n'
 
 export type SourceTab = CaptureSource['kind']
 
@@ -32,25 +33,26 @@ export function SourceGrid({
   onPick,
   onBack,
 }: SourceGridProps): React.JSX.Element {
+  const { t } = useT()
   const shown = sources.filter((s) => s.kind === tab)
 
   return (
     <section className="source-grid card">
       {onBack && (
         <button type="button" className="btn btn--ghost source-grid__back" onClick={onBack}>
-          ← Back to lobby
+          {t('source.back')}
         </button>
       )}
-      <h2 className="source-grid__title">Choose what to share</h2>
-      <p className="source-grid__sub muted">Your peer sees exactly this, with system audio.</p>
+      <h2 className="source-grid__title">{t('source.title')}</h2>
+      <p className="source-grid__sub muted">{t('source.sub')}</p>
 
       <div className="source-grid__bar">
-        <div className="tabs" role="group" aria-label="Source type">
+        <div className="tabs" role="group" aria-label={t('source.tabs')}>
           <button type="button" aria-pressed={tab === 'screen'} onClick={() => onTab('screen')}>
-            Screens
+            {t('source.screens')}
           </button>
           <button type="button" aria-pressed={tab === 'window'} onClick={() => onTab('window')}>
-            Windows
+            {t('source.windows')}
           </button>
         </div>
         <button
@@ -59,18 +61,16 @@ export function SourceGrid({
           onClick={onRefresh}
           disabled={list.status === 'loading'}
         >
-          {list.status === 'loading' ? 'Loading…' : '↻ Refresh'}
+          {list.status === 'loading' ? t('source.loading') : t('source.refresh')}
         </button>
       </div>
 
       {list.status === 'error' && (
-        <p className="note note--error">Could not list screens and windows: {list.message}</p>
+        <p className="note note--error">{t('source.listError', { message: list.message })}</p>
       )}
       {list.status === 'ready' && shown.length === 0 && (
         <p className="source-grid__empty muted">
-          {tab === 'screen'
-            ? 'No screens found. On macOS, check the Screen Recording permission.'
-            : 'No windows found. On macOS only windows on the current desktop (Space) are listed.'}
+          {tab === 'screen' ? t('source.noScreens') : t('source.noWindows')}
         </p>
       )}
 
@@ -85,7 +85,9 @@ export function SourceGrid({
             title={source.name}
           >
             <img className="source-tile__thumb" src={source.thumbnail} alt="" />
-            {source.id === lastId && <span className="source-tile__tag">Last used</span>}
+            {source.id === lastId && (
+              <span className="source-tile__tag">{t('source.lastUsed')}</span>
+            )}
             <span className="source-tile__label">
               {source.appIcon && <img className="source-tile__icon" src={source.appIcon} alt="" />}
               <span className="source-tile__name">{source.name}</span>

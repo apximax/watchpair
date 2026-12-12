@@ -5,6 +5,7 @@ import {
   type ScreenPermissionState,
 } from '../../../shared/permissions'
 import './PermissionBanner.css'
+import { useT } from '../i18n'
 
 interface PermissionBannerProps {
   /** Called with every status read (on mount and whenever the window regains focus). */
@@ -13,6 +14,7 @@ interface PermissionBannerProps {
 
 /** Explains a missing macOS Screen Recording permission and helps to grant it. */
 export function PermissionBanner({ onStatus }: PermissionBannerProps): React.JSX.Element | null {
+  const { t } = useT()
   const [state, setState] = useState<ScreenPermissionState | null>(null)
   const [settingsOpened, setSettingsOpened] = useState(false)
 
@@ -42,15 +44,15 @@ export function PermissionBanner({ onStatus }: PermissionBannerProps): React.JSX
 
   return (
     <section className="permission-banner note note--error" role="alert">
-      <h2>{advice.title}</h2>
-      {advice.text.map((line) => (
-        <p key={line}>{line}</p>
+      <h2>{t(advice.title)}</h2>
+      {advice.text.map((key) => (
+        <p key={key}>{t(key)}</p>
       ))}
       {advice.actions.length > 0 && (
         <div className="permission-banner__actions">
           {advice.actions.includes('open-settings') && (
             <button type="button" className="btn" onClick={() => void openSettings()}>
-              Open System Settings
+              {t('permission.openSettings')}
             </button>
           )}
           {advice.actions.includes('relaunch') && (
@@ -59,7 +61,7 @@ export function PermissionBanner({ onStatus }: PermissionBannerProps): React.JSX
               className="btn btn--primary"
               onClick={() => void window.watchpair.permissions.relaunch()}
             >
-              Restart watchpair
+              {t('permission.relaunch')}
             </button>
           )}
         </div>

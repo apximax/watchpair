@@ -10,14 +10,24 @@ export interface ScreenPermissionState {
 
 export type PermissionAction = 'open-settings' | 'relaunch'
 
+/**
+ * Locale keys of the permission texts (the renderer translates them; see i18n/locales).
+ * Kept as a union here so `shared` does not depend on the renderer.
+ */
+export type PermissionTextKey =
+  | 'permission.restricted.title'
+  | 'permission.restricted.policy'
+  | 'permission.denied.title'
+  | 'permission.denied.needed'
+  | 'permission.denied.audio'
+  | 'permission.denied.restart'
+  | 'permission.devNote'
+
 export interface PermissionAdvice {
-  title: string
-  text: string[]
+  title: PermissionTextKey
+  text: PermissionTextKey[]
   actions: PermissionAction[]
 }
-
-const DEV_NOTE =
-  'Dev mode: macOS grants this permission to the terminal or IDE that runs `npm run dev`, not to watchpair. Test capture with the signed build (`npm run dist:mac`).'
 
 /**
  * What to tell the user about the Screen Recording permission, or null if nothing is needed.
@@ -28,7 +38,7 @@ export function screenPermissionAdvice(
   state: ScreenPermissionState,
   options: { settingsOpened: boolean },
 ): PermissionAdvice | null {
-  const devNote = state.packaged ? [] : [DEV_NOTE]
+  const devNote: PermissionTextKey[] = state.packaged ? [] : ['permission.devNote']
 
   switch (state.status) {
     case 'granted':
@@ -37,25 +47,22 @@ export function screenPermissionAdvice(
       return null
     case 'restricted':
       return {
-        title: 'Screen recording is blocked',
-        text: [
-          'A system policy (for example, device management) does not allow screen recording.',
-          ...devNote,
-        ],
+        title: 'permission.restricted.title',
+        text: ['permission.restricted.policy', ...devNote],
         actions: [],
       }
     case 'denied':
     case 'unknown': {
-      const text = [
-        'watchpair needs the Screen Recording permission to list and share your screen or windows. Open System Settings → Privacy & Security → Screen & System Audio Recording and turn on watchpair.',
-        'The same setting covers system audio; without it the stream has no sound.',
+      const text: PermissionTextKey[] = [
+        'permission.denied.needed',
+        'permission.denied.audio',
         ...devNote,
       ]
       if (options.settingsOpened) {
-        text.push('Already turned it on? macOS applies it after watchpair restarts.')
+        text.push('permission.denied.restart')
       }
       return {
-        title: 'Allow screen recording',
+        title: 'permission.denied.title',
         text,
         actions: options.settingsOpened ? ['open-settings', 'relaunch'] : ['open-settings'],
       }
