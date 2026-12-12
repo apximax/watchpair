@@ -66,7 +66,7 @@ export function SourcePicker({ onSelected }: SourcePickerProps): React.JSX.Eleme
       )}
       {load.status === 'ready' && sources.length === 0 && (
         <p className="source-picker__message">
-          No screens or windows found. On macOS, check the Screen Recording permission.
+          No screens or windows found. On macOS, check the Screen Recording permission (see above).
         </p>
       )}
 

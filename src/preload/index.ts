@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type { CaptureSource, WatchpairApi } from '../shared/api'
+import type { ScreenPermissionState } from '../shared/permissions'
 import { parseInstanceId } from '../shared/instance'
 import { IPC } from '../shared/ipc'
 
@@ -17,6 +18,11 @@ const api: WatchpairApi = {
   capture: {
     listSources: (): Promise<CaptureSource[]> => ipcRenderer.invoke(IPC.listSources),
     selectSource: (id: string): Promise<CaptureSource> => ipcRenderer.invoke(IPC.selectSource, id),
+  },
+  permissions: {
+    getScreen: (): Promise<ScreenPermissionState> => ipcRenderer.invoke(IPC.getScreenPermission),
+    openScreenSettings: (): Promise<void> => ipcRenderer.invoke(IPC.openScreenSettings),
+    relaunch: (): Promise<void> => ipcRenderer.invoke(IPC.relaunch),
   },
 }
 
