@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, shell } from 'electron'
 import { parseInstanceId } from '../shared/instance'
 import { registerCaptureIpc, registerDisplayMediaHandler } from './capture'
+import { registerPermissionsIpc } from './permissions'
 
 // `--instance=<id>` runs a separate copy with its own user data (two peers on one machine).
 const instanceId = parseInstanceId(process.argv)
@@ -56,6 +57,7 @@ function createWindow(): void {
 void app.whenReady().then(() => {
   registerCaptureIpc(rendererUrl)
   registerDisplayMediaHandler(rendererUrl)
+  registerPermissionsIpc(rendererUrl)
   createWindow()
 
   app.on('activate', () => {

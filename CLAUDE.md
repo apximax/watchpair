@@ -92,6 +92,11 @@ src/renderer/src/
 ## Notes
 
 - Capture: main answers `getDisplayMedia` with the picker's source plus `audio: 'loopback'` (system audio). This works on Windows and on macOS 14.2+, verified on the signed build. Always request audio with `SYSTEM_AUDIO_CONSTRAINTS` (`media/capture.ts`); Chromium's default treats it as a microphone (mono, noise suppression, auto gain).
+- macOS permissions (`src/main/permissions.ts`, `PermissionBanner`):
+  - Screen Recording status comes from `systemPreferences.getMediaAccessStatus('screen')`.
+  - macOS keeps reporting `denied` to a running process even after the user grants it, so the banner offers "Restart watchpair" (`app.relaunch()`).
+  - There is **no API for System Audio Recording**; missing audio is detected from the track (#9).
+  - To retest the flow: `tccutil reset ScreenCapture com.apximax.watchpair`.
 - Testing capture on macOS: grant Screen Recording to the signed build (`npm run dist:mac`, then `open dist/mac-arm64/watchpair.app --args --remote-debugging-port=9227`), not to the terminal. macOS lists only the windows on the current Space (desktop).
 - macOS permissions in dev: Screen Recording and System Audio Recording are granted to the terminal or IDE that runs `npm run dev`, not to "watchpair".
 - ESLint 10 is used without `eslint-plugin-react`, which does not support ESLint 10 yet. Hooks are covered by `eslint-plugin-react-hooks`.

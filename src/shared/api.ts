@@ -1,3 +1,5 @@
+import type { ScreenPermissionState } from './permissions'
+
 /** The API the preload script exposes to the renderer as `window.watchpair`. */
 export interface WatchpairApi {
   platform: string
@@ -5,6 +7,7 @@ export interface WatchpairApi {
   /** Instance id from `--instance=<id>`, or null for the default instance. */
   instance: string | null
   capture: CaptureApi
+  permissions: PermissionsApi
 }
 
 export interface RuntimeVersions {
@@ -30,4 +33,13 @@ export interface CaptureApi {
   listSources(): Promise<CaptureSource[]>
   /** Selects a source from the last `listSources()` result for capture; rejects for unknown ids. */
   selectSource(id: string): Promise<CaptureSource>
+}
+
+export interface PermissionsApi {
+  /** macOS Screen Recording status (`not-applicable` elsewhere) and whether this is a packaged build. */
+  getScreen(): Promise<ScreenPermissionState>
+  /** Opens System Settings → Privacy & Security → Screen & System Audio Recording (macOS). */
+  openScreenSettings(): Promise<void>
+  /** Restarts watchpair (macOS applies a newly granted permission only after a restart). */
+  relaunch(): Promise<void>
 }
