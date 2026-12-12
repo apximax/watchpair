@@ -11,7 +11,7 @@ const COLOUR_LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?|oklch|lab|lch)\(/i
 describe('ui styles', () => {
   it('include the theme files', () => {
     expect(Object.keys(styles)).toEqual(
-      expect.arrayContaining(['./tokens.css', './base.css', '../SourcePicker.css']),
+      expect.arrayContaining(['./tokens.css', './base.css', '../SourceGrid.css']),
     )
     // Without `css: true` in vitest.config.ts, Vitest blanks CSS and this guard would check nothing.
     expect(styles['./base.css']?.length).toBeGreaterThan(0)

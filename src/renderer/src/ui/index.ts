@@ -1,8 +1,9 @@
 // ui: React screens and components. See ARCHITECTURE.md.
 export { AppHeader } from './AppHeader'
 export { AudioMeter } from './AudioMeter'
-export { CapturePanel } from './CapturePanel'
+export { CaptureCheck } from './CaptureCheck'
 export { CapturePreview } from './CapturePreview'
+export { ChooseSource } from './ChooseSource'
 export { PermissionBanner } from './PermissionBanner'
-export { SourcePicker } from './SourcePicker'
+export { SourceGrid } from './SourceGrid'
 export { ThemeSwitch } from './ThemeSwitch'

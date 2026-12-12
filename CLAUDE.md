@@ -108,7 +108,7 @@ src/renderer/src/
   - Screen Recording status comes from `systemPreferences.getMediaAccessStatus('screen')`.
   - macOS keeps reporting `denied` to a running process even after the user grants it, so the banner offers "Restart watchpair" (`app.relaunch()`).
   - System audio has its **own** permission (TCC `AudioCapture`). macOS asks for it on the first capture, but there is no API to read it.
-  - If the user denies it, the audio track turns `ended` without any error. `CapturePanel` detects this from the track and level (`media/audioActivity.ts`) and shows a warning. No sound at all for 5 s gives a soft warning; an `ended` track gives an error.
+  - If the user denies it, the audio track turns `ended` without any error. The "Choose & check" screen (`ui/ChooseSource.tsx`, `ui/CaptureCheck.tsx`) detects this from the track and level (`media/audioActivity.ts`) and shows a warning. No sound at all for 5 s gives a soft warning; an `ended` track gives an error.
   - To retest: `tccutil reset AudioCapture com.apximax.watchpair`.
   - To retest the flow: `tccutil reset ScreenCapture com.apximax.watchpair`.
 - Testing capture on macOS: grant Screen Recording to the signed build (`npm run dist:mac`, then `open dist/mac-arm64/watchpair.app --args --remote-debugging-port=9227`), not to the terminal. macOS lists only the windows on the current Space (desktop).

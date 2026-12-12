@@ -1,10 +1,52 @@
 .capture-preview {
-  display: block;
-  width: 100%;
-  max-width: 720px;
+  position: relative;
+  overflow: hidden;
   aspect-ratio: 16 / 9;
-  object-fit: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--thumb-bg);
+}
+
+.capture-preview__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.capture-preview__badge {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--overlay-bg);
+  color: var(--overlay-text);
+  font-size: 10.5px;
+  font-weight: 600;
+  backdrop-filter: blur(6px);
+}
+
+.capture-preview__badge--live {
+  top: 10px;
+  left: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.capture-preview__badge--live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--bad);
+}
+
+.capture-preview__badge--res {
+  right: 10px;
+  bottom: 10px;
+  border-radius: var(--radius-xs);
+  font-size: 11px;
+  font-weight: 500;
 }

@@ -11,3 +11,9 @@ export function peakToPercent(peak: number): number {
   const percent = ((db - METER_FLOOR_DB) / -METER_FLOOR_DB) * 100
   return Math.min(100, Math.max(0, percent))
 }
+
+/** How many of `count` meter segments are lit for a fill in percent (clamped to 0..100). */
+export function litSegments(percent: number, count: number): number {
+  if (!Number.isFinite(percent) || count <= 0) return 0
+  return Math.round((Math.min(100, Math.max(0, percent)) / 100) * count)
+}
