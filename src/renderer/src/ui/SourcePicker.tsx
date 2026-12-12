@@ -4,8 +4,13 @@ import './SourcePicker.css'
 
 type LoadState = { status: 'loading' } | { status: 'ready' } | { status: 'error'; message: string }
 
+interface SourcePickerProps {
+  /** Called after main has accepted the selection. */
+  onSelected?: (source: CaptureSource) => void
+}
+
 /** Lets the user pick a screen or window to share; the choice is stored in main for capture. */
-export function SourcePicker(): React.JSX.Element {
+export function SourcePicker({ onSelected }: SourcePickerProps): React.JSX.Element {
   const [sources, setSources] = useState<CaptureSource[]>([])
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
   const [highlighted, setHighlighted] = useState<string | null>(null)
@@ -34,7 +39,9 @@ export function SourcePicker(): React.JSX.Element {
     if (!highlighted) return
     setSelectError(null)
     try {
-      setSelected(await window.watchpair.capture.selectSource(highlighted))
+      const source = await window.watchpair.capture.selectSource(highlighted)
+      setSelected(source)
+      onSelected?.(source)
     } catch (error) {
       setSelectError(errorMessage(error))
     }

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { toCaptureSources, type ImageLike, type RawSource } from './captureSources'
+import {
+  decideDisplayMedia,
+  toCaptureSources,
+  type ImageLike,
+  type RawSource,
+} from './captureSources'
 
 const image = (data: string): ImageLike => ({ isEmpty: () => false, toDataURL: () => data })
 const empty: ImageLike = { isEmpty: () => true, toDataURL: () => 'data:image/png;base64,' }
@@ -66,5 +71,26 @@ describe('toCaptureSources', () => {
   it('treats an empty app icon as null', () => {
     const [window] = toCaptureSources([source('window:1:0', 'App', { appIcon: empty })], new Set())
     expect(window?.appIcon).toBeNull()
+  })
+})
+
+describe('decideDisplayMedia', () => {
+  const selected = { id: 'screen:1:0', name: 'Entire screen' }
+  const base = { trusted: true, videoRequested: true, audioRequested: true, selected }
+
+  it('grants the selected source with system audio', () => {
+    expect(decideDisplayMedia(base)).toEqual({ video: selected, audio: 'loopback' })
+  })
+
+  it('grants video only when audio was not requested', () => {
+    expect(decideDisplayMedia({ ...base, audioRequested: false })).toEqual({ video: selected })
+  })
+
+  it.each([
+    ['untrusted caller', { trusted: false }],
+    ['no selected source', { selected: null }],
+    ['no video requested', { videoRequested: false }],
+  ])('denies: %s', (_, override) => {
+    expect(decideDisplayMedia({ ...base, ...override })).toBeNull()
   })
 })
