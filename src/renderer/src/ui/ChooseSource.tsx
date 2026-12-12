@@ -8,25 +8,31 @@ import {
   startCapture,
   stopCapture,
 } from '../media'
-import { CaptureCheck, type CheckState } from './CaptureCheck'
+import { CaptureCheck, type CheckState, type StartMode } from './CaptureCheck'
 import { findLastSource, loadLastSource, saveLastSource, type LastSource } from './lastSource'
 import { SourceGrid, type ListState, type SourceTab } from './SourceGrid'
 import './ChooseSource.css'
 
 /**
  * Screen map S4 "Choose & check": pick a screen or window on the left; picking starts a muted
- * preview with the audio check on the right. Sharing itself is wired in #14.
+ * preview with the audio check on the right. The primary action hands the running capture
+ * over to the session (`onStart`), which owns and stops it from then on.
  */
 interface ChooseSourceProps {
   /** Start the preview of the last used source right away ("Share again" in the lobby). */
   autoPickLast?: boolean
-  /** Back to the lobby. */
+  /** Back to the lobby (or to the running share). */
   onBack?: () => void
+  mode: StartMode
+  /** Takes over the captured stream (start or switch the share). */
+  onStart: (stream: MediaStream, source: CaptureSource) => void
 }
 
 export function ChooseSource({
   autoPickLast = false,
   onBack,
+  mode,
+  onStart,
 }: ChooseSourceProps): React.JSX.Element {
   const [sources, setSources] = useState<CaptureSource[]>([])
   const [list, setList] = useState<ListState>({ status: 'loading' })
@@ -134,6 +140,17 @@ export function ChooseSource({
     setCheck({ status: 'idle' })
   }
 
+  /** Hands the live capture to the session: stop monitoring it here, but do not stop it. */
+  const start = (): void => {
+    const stream = streamRef.current
+    if (!stream || !selected) return
+    requestRef.current++
+    stopMonitorRef.current?.()
+    stopMonitorRef.current = null
+    streamRef.current = null
+    onStart(stream, selected)
+  }
+
   const retry = (): void => {
     if (selected) void pick(selected)
   }
@@ -167,7 +184,7 @@ export function ChooseSource({
         onPick={(source) => void pick(source)}
         onBack={onBack}
       />
-      <CaptureCheck state={check} onCancel={cancel} onRetry={retry} />
+      <CaptureCheck state={check} mode={mode} onCancel={cancel} onRetry={retry} onStart={start} />
     </div>
   )
 }

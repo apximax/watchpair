@@ -1,5 +1,36 @@
-import type { Signaling } from '../signaling'
-import type { Session, SessionSnapshot } from './lobby'
+import type { Signaling, SignalingData } from '../signaling'
+import type { LocalSharing, Session, SessionSnapshot } from './lobby'
+
+/** Control channel for the sharing protocol (Trystero action names are short). */
+const SHARE_CHANNEL = 'share'
+
+/**
+ * Sharing protocol on SHARE_CHANNEL:
+ * - `{ type: 'start', source, nonce }`: the sender shares `source`; its stream follows as media;
+ * - `{ type: 'stop' }`: the sender's share ended.
+ * Only one person shares at a time. If both start at once, each side sees the other's `start`
+ * while sharing; the lower nonce wins on both sides, the other stops ("peer shared first").
+ */
+export type ShareMessage = { type: 'start'; source: string; nonce: number } | { type: 'stop' }
+
+export function parseShareMessage(data: SignalingData): ShareMessage | null {
+  if (typeof data !== 'object' || data === null || Array.isArray(data)) return null
+  if (data['type'] === 'stop') return { type: 'stop' }
+  if (
+    data['type'] === 'start' &&
+    typeof data['source'] === 'string' &&
+    typeof data['nonce'] === 'number'
+  ) {
+    return { type: 'start', source: data['source'], nonce: data['nonce'] }
+  }
+  return null
+}
+
+const randomNonce = (): number => crypto.getRandomValues(new Uint32Array(1))[0] ?? 0
+
+function stopTracks(stream: MediaStream): void {
+  for (const track of stream.getTracks()) track.stop()
+}
 
 /**
  * A session over a signaling backend: joining until the room is announced, waiting until a
@@ -9,6 +40,7 @@ export function createSignalingSession(
   code: string,
   signaling: Signaling,
   now: () => number = Date.now,
+  nonce: () => number = randomNonce,
 ): Session {
   let state: SessionSnapshot = {
     code,
@@ -16,10 +48,17 @@ export function createSignalingSession(
     peerSharing: null,
     peerLeftAt: null,
     error: null,
+    localSharing: null,
+    notice: null,
+    noticeAt: null,
   }
   const listeners = new Set<(s: SessionSnapshot) => void>()
   const peers = new Set<string>()
   let left = false
+  /** Our share's nonce for the simultaneous-start rule. */
+  let localNonce = 0
+  /** A peer stream that arrived before its `start` message. */
+  let pendingPeerStream: MediaStream | null = null
 
   const update = (patch: Partial<SessionSnapshot>): void => {
     if (left) return
@@ -28,24 +67,90 @@ export function createSignalingSession(
   }
 
   const room = signaling.join(code)
+
+  const send = (message: ShareMessage, peerId?: string): void => {
+    room.send(SHARE_CHANNEL, message, peerId).catch(() => {})
+  }
+
+  /** Sends our share (stream + start) to one peer or all. */
+  const announce = (share: LocalSharing, peerId?: string): void => {
+    room.addStream(share.stream, peerId).catch(() => {})
+    send({ type: 'start', source: share.sourceName, nonce: localNonce }, peerId)
+  }
+
+  /** Ends our share; `tell` the peer unless it already knows. */
+  const endLocal = (tell: boolean, patch: Partial<SessionSnapshot> = {}): void => {
+    const share = state.localSharing
+    if (!share) return
+    if (share.live) {
+      room.removeStream(share.stream)
+      if (tell) send({ type: 'stop' })
+    }
+    stopTracks(share.stream)
+    update({ localSharing: null, ...patch })
+  }
+
   void room.ready().then(
     () => {
       if (state.status === 'joining') update({ status: peers.size > 0 ? 'connected' : 'waiting' })
     },
     () => update({ error: 'relay-failed' }),
   )
+
   room.onPeerJoin((peerId) => {
     peers.add(peerId)
-    update({ status: 'connected', error: null })
+    const share = state.localSharing
+    if (share) {
+      // "Share when peer joins": the waiting share goes out now.
+      announce(share, peerId)
+      update({ status: 'connected', error: null, localSharing: { ...share, live: true } })
+    } else {
+      update({ status: 'connected', error: null })
+    }
   })
+
   room.onPeerLeave((peerId) => {
     if (!peers.delete(peerId)) return
-    if (peers.size === 0) update({ status: 'waiting', peerSharing: null, peerLeftAt: now() })
+    if (peers.size > 0) return
+    pendingPeerStream = null
+    // Our share stops with the peer gone (they can't watch it any more).
+    endLocal(false)
+    update({ status: 'waiting', peerSharing: null, peerLeftAt: now() })
   })
+
   room.onError((error) => {
     if (error.kind === 'room-full') update({ error: 'room-full' })
     else if (error.kind === 'relay-failed') update({ error: 'relay-failed' })
     else console.warn(`signaling (${signaling.name}): ${error.message}`)
+  })
+
+  room.onMessage(SHARE_CHANNEL, (data) => {
+    const message = parseShareMessage(data)
+    if (!message) return
+    if (message.type === 'stop') {
+      pendingPeerStream = null
+      update({ peerSharing: null })
+      return
+    }
+    if (state.localSharing) {
+      // Both started: the lower nonce wins on both sides.
+      if (localNonce < message.nonce) return
+      endLocal(true, { notice: 'peer-shared-first', noticeAt: now() })
+    }
+    const stream = state.peerSharing?.stream ?? pendingPeerStream
+    pendingPeerStream = null
+    update({
+      peerSharing: {
+        sourceName: message.source,
+        stream,
+        paused: state.peerSharing?.paused ?? false,
+      },
+    })
+  })
+
+  room.onPeerStream((stream) => {
+    if (state.peerSharing) update({ peerSharing: { ...state.peerSharing, stream } })
+    else pendingPeerStream = stream
   })
 
   return {
@@ -55,9 +160,46 @@ export function createSignalingSession(
       return () => listeners.delete(listener)
     },
     leave() {
+      endLocal(true)
       left = true
       listeners.clear()
       return room.leave()
+    },
+    startSharing(stream, sourceName) {
+      if (state.peerSharing || state.localSharing) {
+        stopTracks(stream)
+        return false
+      }
+      localNonce = nonce()
+      const share: LocalSharing = { sourceName, stream, live: peers.size > 0 }
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        // The shared window was closed or capture stopped: end the share.
+        if (state.localSharing?.stream === stream) endLocal(true)
+      })
+      if (share.live) announce(share)
+      update({ localSharing: share, notice: null, noticeAt: null })
+      return true
+    },
+    stopSharing() {
+      endLocal(true)
+    },
+    replaceSource(stream, sourceName) {
+      const old = state.localSharing
+      if (!old) {
+        stopTracks(stream)
+        return
+      }
+      if (old.live) room.removeStream(old.stream)
+      stopTracks(old.stream)
+      const share: LocalSharing = { sourceName, stream, live: old.live }
+      stream.getVideoTracks()[0]?.addEventListener('ended', () => {
+        if (state.localSharing?.stream === stream) endLocal(true)
+      })
+      if (share.live) announce(share)
+      update({ localSharing: share })
+    },
+    setWatching(watching) {
+      if (state.peerSharing) update({ peerSharing: { ...state.peerSharing, paused: !watching } })
     },
   }
 }

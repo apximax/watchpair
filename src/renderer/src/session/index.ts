@@ -14,8 +14,10 @@ export {
   PEER_HINT_AFTER_MS,
   peerHintDue,
   type LobbyStatus,
+  type LocalSharing,
   type PeerSharing,
   type SessionError,
+  type SessionNotice,
   type Session,
   type SessionSnapshot,
 } from './lobby'

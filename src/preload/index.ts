@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { CaptureSource, WatchpairApi } from '../shared/api'
+import type { CaptureSource, CloseGuard, WatchpairApi } from '../shared/api'
 import type { ScreenPermissionState } from '../shared/permissions'
 import { parseInstanceId } from '../shared/instance'
 import { IPC } from '../shared/ipc'
@@ -23,6 +23,12 @@ const api: WatchpairApi = {
     getScreen: (): Promise<ScreenPermissionState> => ipcRenderer.invoke(IPC.getScreenPermission),
     openScreenSettings: (): Promise<void> => ipcRenderer.invoke(IPC.openScreenSettings),
     relaunch: (): Promise<void> => ipcRenderer.invoke(IPC.relaunch),
+  },
+  window: {
+    setSharing: (sharing: boolean): Promise<void> => ipcRenderer.invoke(IPC.setSharing, sharing),
+    bringToFront: (): Promise<void> => ipcRenderer.invoke(IPC.bringToFront),
+    setCloseGuard: (guard: CloseGuard | null): Promise<void> =>
+      ipcRenderer.invoke(IPC.setCloseGuard, guard),
   },
 }
 

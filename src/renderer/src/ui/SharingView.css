@@ -1,0 +1,113 @@
+.sharing {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+  max-width: 1100px;
+  margin: 2vh auto 0;
+}
+
+@media (max-width: 860px) {
+  .sharing {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sharing__head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sharing__head h2 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.sharing__rec {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bad);
+  box-shadow: 0 0 0 4px var(--danger-bg);
+  animation: sharing-rec 1.6s ease-in-out infinite;
+}
+
+@keyframes sharing-rec {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.sharing__src {
+  margin: 4px 0 16px;
+}
+
+.sharing__src b {
+  color: var(--text);
+}
+
+.sharing__hidden {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+.sharing__hidden i {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ok);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.sharing__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.sharing__peer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sharing__avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.sharing__who {
+  display: flex;
+  flex-direction: column;
+}
+
+.sharing__who span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sharing__actions {
+  display: flex;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.sharing__actions .btn {
+  flex: 1;
+  height: 42px;
+}

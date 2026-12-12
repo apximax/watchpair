@@ -6,3 +6,10 @@
   margin: 0 auto;
   padding: 24px;
 }
+
+/* The viewer fills the window below the header. */
+.app__content--full {
+  max-width: none;
+  height: calc(100vh - 52px);
+  padding: 0;
+}

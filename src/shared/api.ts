@@ -8,6 +8,7 @@ export interface WatchpairApi {
   instance: string | null
   capture: CaptureApi
   permissions: PermissionsApi
+  window: WindowApi
 }
 
 export interface RuntimeVersions {
@@ -42,4 +43,21 @@ export interface PermissionsApi {
   openScreenSettings(): Promise<void>
   /** Restarts watchpair (macOS applies a newly granted permission only after a restart). */
   relaunch(): Promise<void>
+}
+
+/** Texts of the "leave the session?" dialog shown when the window is closed during a session. */
+export interface CloseGuard {
+  message: string
+  detail: string
+  leave: string
+  cancel: string
+}
+
+export interface WindowApi {
+  /** While sharing, hides this window from screen capture (content protection). */
+  setSharing(sharing: boolean): Promise<void>
+  /** Shows and focuses the window (the peer started sharing); never goes fullscreen. */
+  bringToFront(): Promise<void>
+  /** Ask before closing (localized texts), or null to close without asking. */
+  setCloseGuard(guard: CloseGuard | null): Promise<void>
 }
