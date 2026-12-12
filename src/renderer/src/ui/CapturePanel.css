@@ -36,3 +36,11 @@
   margin: 0;
   font-variant-numeric: tabular-nums;
 }
+
+.capture-panel__warning {
+  margin: 0;
+  padding: 8px 12px;
+  border: 1px solid #f0c36d;
+  border-radius: 6px;
+  background: #fff8e6;
+}
