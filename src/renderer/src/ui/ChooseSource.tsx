@@ -17,7 +17,17 @@ import './ChooseSource.css'
  * Screen map S4 "Choose & check": pick a screen or window on the left; picking starts a muted
  * preview with the audio check on the right. Sharing itself is wired in #14.
  */
-export function ChooseSource(): React.JSX.Element {
+interface ChooseSourceProps {
+  /** Start the preview of the last used source right away ("Share again" in the lobby). */
+  autoPickLast?: boolean
+  /** Back to the lobby. */
+  onBack?: () => void
+}
+
+export function ChooseSource({
+  autoPickLast = false,
+  onBack,
+}: ChooseSourceProps): React.JSX.Element {
   const [sources, setSources] = useState<CaptureSource[]>([])
   const [list, setList] = useState<ListState>({ status: 'loading' })
   const [last, setLast] = useState<LastSource | null>(() => loadLastSource(localStorage))
@@ -128,6 +138,20 @@ export function ChooseSource(): React.JSX.Element {
     if (selected) void pick(selected)
   }
 
+  // "Share again": once the list is in, start the last source's preview if it still exists.
+  const autoPicked = useRef(false)
+  useEffect(() => {
+    if (!autoPickLast || autoPicked.current || list.status !== 'ready') return
+    autoPicked.current = true
+    const found = findLastSource(sources, last)
+    if (!found) return
+    // Starting the capture updates state; this runs once per mount.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTab(found.kind)
+    void pick(found)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPickLast, list.status, sources, last])
+
   const lastFound = findLastSource(sources, last)
 
   return (
@@ -141,6 +165,7 @@ export function ChooseSource(): React.JSX.Element {
         selectedId={selected?.id ?? null}
         lastId={lastFound?.id ?? null}
         onPick={(source) => void pick(source)}
+        onBack={onBack}
       />
       <CaptureCheck state={check} onCancel={cancel} onRetry={retry} />
     </div>

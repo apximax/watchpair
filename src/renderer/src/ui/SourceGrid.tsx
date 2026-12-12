@@ -16,6 +16,8 @@ interface SourceGridProps {
   /** The source used last time, tagged "Last used". */
   lastId: string | null
   onPick: (source: CaptureSource) => void
+  /** Shows "Back to lobby" when set. */
+  onBack?: () => void
 }
 
 /** Left side of "Choose & check": Screens/Windows tabs and the tiles of capturable sources. */
@@ -28,11 +30,17 @@ export function SourceGrid({
   selectedId,
   lastId,
   onPick,
+  onBack,
 }: SourceGridProps): React.JSX.Element {
   const shown = sources.filter((s) => s.kind === tab)
 
   return (
     <section className="source-grid card">
+      {onBack && (
+        <button type="button" className="btn btn--ghost source-grid__back" onClick={onBack}>
+          ← Back to lobby
+        </button>
+      )}
       <h2 className="source-grid__title">Choose what to share</h2>
       <p className="source-grid__sub muted">Your peer sees exactly this, with system audio.</p>
 
