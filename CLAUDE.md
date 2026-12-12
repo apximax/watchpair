@@ -15,6 +15,7 @@ A desktop app (Electron) for watching together. Two peers join a session by a co
 | `npm run build`                   | Type-check, then build to `out/`                          |
 | `npm start`                       | Run the built app from `out/`                             |
 | `npm run dist:mac`                | Build the macOS `.dmg` (arm64) into `dist/`, macOS only   |
+| `npm run cert:mac`                | One-time: create the local macOS signing certificate      |
 | `npm run dist:win`                | Build the Windows `.exe` into `dist/` (CI does this)      |
 | `npm run lint`                    | ESLint                                                    |
 | `npm run format` / `format:check` | Prettier write / check                                    |
@@ -79,8 +80,12 @@ src/renderer/src/
 - **macOS `.dmg`: locally only**, with `npm run dist:mac` → `dist/watchpair-<version>-arm64.dmg`. It is never built in CI, because macOS minutes cost ~6× Windows.
 - **Signing:**
   - Windows builds are unsigned. On first run, SmartScreen needs "More info → Run anyway".
-  - macOS builds are ad-hoc signed for now, with no hardened runtime and no notarization. A downloaded `.dmg` needs System Settings → Privacy & Security → "Open Anyway".
-  - Until #5 is done, every rebuild resets the macOS Screen Recording and System Audio permissions.
+  - macOS builds are signed with the local self-signed identity **"watchpair Local Signing"**. There is no hardened runtime and no notarization. A downloaded `.dmg` needs System Settings → Privacy & Security → "Open Anyway".
+  - Why: macOS ties the Screen Recording and System Audio permissions to the app's designated requirement (bundle id + certificate). With a stable certificate the permissions survive rebuilds; ad-hoc signatures would reset them every build.
+  - One-time setup per Mac: `npm run cert:mac` (`scripts/macos-create-signing-cert.sh`). It creates the certificate, imports it into the login keychain, and trusts it for code signing only. macOS asks for your password once. The private key lives only in the keychain, never in the repo.
+  - `timestamp: none`: no secure timestamp from Apple's server, which took minutes per build and only matters for notarization. A build takes about 1 minute.
+  - Without the identity, `dist:mac` stops early and tells you to run `npm run cert:mac`. `forceCodeSigning` prevents an unsigned build.
+  - Regenerate: `bash scripts/macos-create-signing-cert.sh --delete`, then `npm run cert:mac`. A new certificate means a new identity, so macOS asks for the permissions again.
 - **Info.plist:** `NSAudioCaptureUsageDescription` (required for system audio on macOS 14.2+) and `NSScreenCaptureUsageDescription` are set in `electron-builder.yml`.
 
 ## Notes
