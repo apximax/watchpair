@@ -10,11 +10,12 @@ export {
   SESSION_CODE_LENGTH,
 } from './code'
 export {
-  createLocalSession,
   PEER_HINT_AFTER_MS,
   peerHintDue,
   type LobbyStatus,
   type PeerSharing,
+  type SessionError,
   type Session,
   type SessionSnapshot,
 } from './lobby'
+export { createSignalingSession } from './signalingSession'

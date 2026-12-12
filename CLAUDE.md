@@ -113,6 +113,12 @@ src/renderer/src/
   - To retest the flow: `tccutil reset ScreenCapture com.apximax.watchpair`.
 - Testing capture on macOS: grant Screen Recording to the signed build (`npm run dist:mac`, then `open dist/mac-arm64/watchpair.app --args --remote-debugging-port=9227`), not to the terminal. macOS lists only the windows on the current Space (desktop).
 - macOS permissions in dev: Screen Recording and System Audio Recording are granted to the terminal or IDE that runs `npm run dev`, not to "watchpair".
+- Signaling (`signaling/`, the only place that imports Trystero):
+  - Nostr relays are pinned in `signaling/config.ts`; the CSP `connect-src` in `src/renderer/index.html` must list exactly them (`signaling/csp.test.ts` checks it). To swap a dead relay, change both.
+  - The session code is the room id and the room password (Trystero encrypts SDP with a key derived from it); `maxUsers: 2`.
+  - Trystero keeps the page's peer id across rooms, and the other side won't accept the same peer id after it left. So Leave reloads the window (`App.tsx`); a rejoin without the reload never connects.
+  - A peer that vanishes without leaving (killed, network gone) stays "connected" on the other side for up to ~a minute.
+  - Two dev servers re-optimizing deps at the same time (e.g. right after `npm install`) can break each other: start `dev:a`, wait for its window, then `dev:b`.
 - ESLint 10 is used without `eslint-plugin-react`, which does not support ESLint 10 yet. Hooks are covered by `eslint-plugin-react-hooks`.
 - Electron 45 no longer downloads its binary on install, and electron-vite needs it there. `postinstall` runs `install-electron` to fetch it.
 - TypeScript is pinned to 6.0.x because typescript-eslint supports only `<6.1`.
