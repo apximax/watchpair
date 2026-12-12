@@ -1,0 +1,94 @@
+.source-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.source-picker__header,
+.source-picker__footer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.source-picker__header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.source-picker__message {
+  margin: 0;
+  color: #555;
+}
+
+.source-picker__message--error {
+  color: #b42318;
+}
+
+.source-picker__selected {
+  font-weight: 600;
+}
+
+.source-group h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #666;
+}
+
+.source-group__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.source-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: #f2f2f4;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+}
+
+.source-card:hover {
+  background: #e7e7ea;
+}
+
+.source-card--active {
+  border-color: #2563eb;
+  background: #e8efff;
+}
+
+.source-card__thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #111;
+  border-radius: 4px;
+}
+
+.source-card__label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.source-card__icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.source-card__name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 13px;
+}

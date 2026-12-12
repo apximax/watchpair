@@ -1,4 +1,5 @@
 import { formatVersions } from '../../shared/appInfo'
+import { SourcePicker } from './ui'
 
 export function App(): React.JSX.Element {
   const { platform, versions, instance } = window.watchpair
@@ -10,6 +11,7 @@ export function App(): React.JSX.Element {
       <p>
         {platform} · {formatVersions(versions)}
       </p>
+      <SourcePicker />
     </main>
   )
 }

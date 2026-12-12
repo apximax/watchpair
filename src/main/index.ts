@@ -1,6 +1,8 @@
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, shell } from 'electron'
 import { parseInstanceId } from '../shared/instance'
+import { registerCaptureIpc } from './capture'
 
 // `--instance=<id>` runs a separate copy with its own user data (two peers on one machine).
 const instanceId = parseInstanceId(process.argv)
@@ -8,6 +10,11 @@ if (instanceId) {
   app.setPath('userData', join(app.getPath('appData'), `watchpair-${instanceId}`))
 }
 const windowTitle = instanceId ? `watchpair [${instanceId}]` : 'watchpair'
+
+// The page our windows load: the vite dev server in dev, the bundled file otherwise.
+const devServerUrl = !app.isPackaged ? process.env['ELECTRON_RENDERER_URL'] : undefined
+const rendererFile = join(__dirname, '../renderer/index.html')
+const rendererUrl = devServerUrl ?? pathToFileURL(rendererFile).href
 
 function createWindow(): void {
   const window = new BrowserWindow({
@@ -39,15 +46,15 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
-  const devServerUrl = process.env['ELECTRON_RENDERER_URL']
-  if (!app.isPackaged && devServerUrl) {
+  if (devServerUrl) {
     void window.loadURL(devServerUrl)
   } else {
-    void window.loadFile(join(__dirname, '../renderer/index.html'))
+    void window.loadFile(rendererFile)
   }
 }
 
 void app.whenReady().then(() => {
+  registerCaptureIpc(rendererUrl)
   createWindow()
 
   app.on('activate', () => {

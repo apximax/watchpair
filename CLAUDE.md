@@ -60,6 +60,7 @@ src/renderer/src/
 - Security:
   - Every `BrowserWindow` uses `contextIsolation: true`, `nodeIntegration: false` and `sandbox: true`.
   - The renderer reaches the main process only through the typed preload API (`src/shared/api.ts`). Never expose `ipcRenderer` itself.
+  - IPC channel names live in `src/shared/ipc.ts`. Every `ipcMain.handle` checks the sender with `isTrustedRendererUrl` (`src/main/trust.ts`) before doing anything.
   - Keep the CSP in `src/renderer/index.html` strict. Widen `connect-src` only for what signaling actually needs.
 - Nothing outside `signaling/` imports Trystero or any signaling backend.
 - Git:
@@ -90,6 +91,7 @@ src/renderer/src/
 
 ## Notes
 
+- Testing capture on macOS: grant Screen Recording to the signed build (`npm run dist:mac`, then `open dist/mac-arm64/watchpair.app --args --remote-debugging-port=9227`), not to the terminal. macOS lists only the windows on the current Space (desktop).
 - macOS permissions in dev: Screen Recording and System Audio Recording are granted to the terminal or IDE that runs `npm run dev`, not to "watchpair".
 - ESLint 10 is used without `eslint-plugin-react`, which does not support ESLint 10 yet. Hooks are covered by `eslint-plugin-react-hooks`.
 - Electron 45 no longer downloads its binary on install, and electron-vite needs it there. `postinstall` runs `install-electron` to fetch it.
