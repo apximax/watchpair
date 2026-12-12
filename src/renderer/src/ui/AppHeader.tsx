@@ -13,13 +13,17 @@ interface AppHeaderProps {
   /** Session code chip; the lobby shows the code itself, so it passes none. */
   code?: string | null
   /** Session status pill; refined by the status indicator (#15). */
-  status?: LobbyStatus | null
+  status?: HeaderStatus | null
 }
 
-const STATUS_TONE: Record<LobbyStatus, string> = {
+/** The session status, or `full` when we were refused (two people already in). */
+export type HeaderStatus = LobbyStatus | 'full'
+
+const STATUS_TONE: Record<HeaderStatus, string> = {
   joining: 'pill--warn',
   waiting: 'pill--warn',
   connected: '',
+  full: 'pill--bad',
 }
 
 /** The top bar inside the window: brand, instance, session code and status, theme switch. */

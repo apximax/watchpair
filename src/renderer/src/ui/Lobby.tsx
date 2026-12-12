@@ -122,13 +122,7 @@ export function Lobby({
         </div>
       )}
 
-      {error === 'room-full' && (
-        <div className="note note--error" role="alert">
-          <b>{t('lobby.full.title')}</b> {t('lobby.full.text')}
-        </div>
-      )}
-
-      {(hintDue || error === 'relay-failed') && !connected && error !== 'room-full' && (
+      {(hintDue || error === 'relay-failed') && !connected && (
         <div className="note lobby__hint" role="status">
           <b>{t('lobby.hint.title')}</b> {t('lobby.hint.text', { signaling: SIGNALING_NAME })}
         </div>
@@ -140,7 +134,7 @@ export function Lobby({
             {t('lobby.leave')}
           </button>
           <span className="lobby__spacer" />
-          {lastSource && error !== 'room-full' && (
+          {lastSource && (
             <button
               type="button"
               className="btn lobby__again"
@@ -152,23 +146,17 @@ export function Lobby({
               {t('lobby.shareAgain')} <small>{lastSource.name}</small>
             </button>
           )}
-          {error !== 'room-full' && (
-            <button
-              type="button"
-              className="btn btn--primary"
-              disabled={peerShares}
-              onClick={onShare}
-            >
-              {t('lobby.share')}
-            </button>
-          )}
+          <button
+            type="button"
+            className="btn btn--primary"
+            disabled={peerShares}
+            onClick={onShare}
+          >
+            {t('lobby.share')}
+          </button>
         </div>
         <p className="lobby__caption muted">
-          {peerShares
-            ? t('lobby.caption.peerShares')
-            : connected || error === 'room-full'
-              ? ''
-              : t('lobby.caption.canPick')}
+          {peerShares ? t('lobby.caption.peerShares') : connected ? '' : t('lobby.caption.canPick')}
         </p>
       </footer>
     </div>
