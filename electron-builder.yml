@@ -20,10 +20,16 @@ mac:
   target:
     - target: dmg
       arch: [arm64]
-  # Ad-hoc signature: unsigned arm64 apps don't launch. A stable self-signed identity comes in #5.
-  identity: '-'
-  # Hardened runtime is only needed for notarization; with an ad-hoc signature it can block launch.
+  # Local self-signed identity (npm run cert:mac). A stable signature keeps macOS
+  # Screen Recording / System Audio permissions across rebuilds; ad-hoc would reset them.
+  identity: watchpair Local Signing
+  # Fail instead of producing an unsigned build (unsigned arm64 apps don't launch).
+  forceCodeSigning: true
+  # Hardened runtime is only needed for notarization, which we don't do.
   hardenedRuntime: false
+  # No secure timestamp: it calls Apple's server for every signed file (minutes per build)
+  # and only matters for notarized distribution.
+  timestamp: none
   extendInfo:
     NSAudioCaptureUsageDescription: watchpair streams your system audio to the other person in the session.
     NSScreenCaptureUsageDescription: watchpair streams your screen or a window to the other person in the session.
