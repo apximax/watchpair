@@ -48,6 +48,7 @@ src/main/            Electron main process: windows, capture sources, permission
 src/preload/         Typed contextBridge API → window.watchpair (sandboxed)
 src/shared/          Types and pure helpers shared by main, preload and renderer
 src/renderer/src/
+  i18n/              Localization: t(), locales/en.json + uk.json
   signaling/         Signaling interface + nostr / mqtt / manual
   session/           Session code, 2-peer limit, roles, connection state, reconnect
   media/             Capture, audio checks, encoder settings, stats
@@ -80,6 +81,16 @@ src/renderer/src/
 - System fonts only (SF Pro / Segoe UI); no font files.
 - When a token changes, change it in both `ui/theme/tokens.css` and the design site's `assets/tokens.css`.
 - If the implementation diverges from the screen map, update the design site in the same task.
+
+## Localization
+
+- Every user-facing string lives in `src/renderer/src/i18n/locales/en.json` (source) and `uk.json`, under the same flat key (`screen.thing`, e.g. `lobby.copy`). Never write UI text inline: not in JSX, not in `aria-label` / `title` / `placeholder` / `alt`, not in ternaries.
+- Components use `const { t } = useT()` and `t('key', { param })`. Placeholders are `{name}`; counts use plural objects (`one` / `few` / `many` / `other` for Ukrainian, `one` / `other` for English) with the `count` param.
+- Add a string to **both** files in the same change, with a real Ukrainian translation.
+- Logic outside `ui/` returns codes or keys, not text (e.g. `invalidCodeHint` → `'length'`, `screenPermissionAdvice` → locale keys); the UI translates them.
+- Tests enforce it: `i18n/locales.test.ts` (same keys, same placeholders, plural forms), `i18n/noInlineStrings.test.ts` (no inline JSX text or text attributes in `ui/`).
+- Proper names that are not UI text (e.g. "Nostr", Electron error messages) may be passed in as params.
+- The language switch is in the header (EN / UA); the choice is stored per instance; the default follows the system language (Ukrainian, else English). To add a language: a new `locales/<code>.json`, add the code to `LANGUAGES` in `i18n/i18n.ts`, and `language.short.<code>` / `language.name.<code>` keys.
 
 ## Builds
 

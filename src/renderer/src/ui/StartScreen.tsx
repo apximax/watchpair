@@ -4,8 +4,10 @@ import {
   formatCodeInput,
   invalidCodeHint,
   normalizeSessionCode,
+  SESSION_CODE_LENGTH,
 } from '../session'
 import './StartScreen.css'
+import { useT } from '../i18n'
 
 interface StartScreenProps {
   onCreate: () => void
@@ -15,6 +17,7 @@ interface StartScreenProps {
 
 /** Screen map S1: create a session or join one by its code. */
 export function StartScreen({ onCreate, onJoin }: StartScreenProps): React.JSX.Element {
+  const { t } = useT()
   const [value, setValue] = useState('')
   const [touched, setTouched] = useState(false)
   const code = normalizeSessionCode(value)
@@ -35,14 +38,14 @@ export function StartScreen({ onCreate, onJoin }: StartScreenProps): React.JSX.E
 
   return (
     <section className="start">
-      <div className="start__logo">watchpair</div>
-      <p className="start__tagline muted">Watch together, peer to peer</p>
+      <div className="start__logo">{t('app.name')}</div>
+      <p className="start__tagline muted">{t('start.tagline')}</p>
 
       <button type="button" className="btn btn--primary start__create" onClick={onCreate}>
-        Create session
+        {t('start.create')}
       </button>
 
-      <div className="start__sep">or join</div>
+      <div className="start__sep">{t('start.or')}</div>
 
       <form
         className="start__join"
@@ -57,18 +60,18 @@ export function StartScreen({ onCreate, onJoin }: StartScreenProps): React.JSX.E
           onChange={(event) => setValue(formatCodeInput(event.target.value))}
           onBlur={() => setTouched(true)}
           onPaste={onPaste}
-          placeholder="XXXX-XXXX-XXXX"
-          aria-label="Session code"
+          placeholder={t('start.codePlaceholder')}
+          aria-label={t('start.codeLabel')}
           aria-invalid={hint !== null}
           spellCheck={false}
           autoComplete="off"
         />
         <button type="submit" className="btn" disabled={!code}>
-          Join
+          {t('start.join')}
         </button>
       </form>
       <p className={`start__hint${hint ? ' is-error' : ''}`} role="status">
-        {hint ?? 'Paste or type the code the other person sent you.'}
+        {hint ? t(`start.invalid.${hint}`, { count: SESSION_CODE_LENGTH }) : t('start.hint')}
       </p>
     </section>
   )

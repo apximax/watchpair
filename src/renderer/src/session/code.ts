@@ -62,11 +62,14 @@ export function extractSessionCode(text: string): string | null {
   return match ? normalizeSessionCode(match[0]) : null
 }
 
+/** Why a code is invalid: look-alike characters, other characters, or the wrong length. */
+export type CodeProblem = 'ambiguous' | 'charset' | 'length'
+
 /** Why the input is not (yet) a valid code, for an inline hint; null when it is valid. */
-export function invalidCodeHint(input: string): string | null {
+export function invalidCodeHint(input: string): CodeProblem | null {
   const raw = compact(input)
-  if (/[01OIL]/.test(raw)) return 'Codes never use 0, O, 1, I or L.'
-  if ([...raw].some((c) => !isCodeChar(c))) return 'Codes use only letters and digits.'
-  if (raw.length !== SESSION_CODE_LENGTH) return `A code has ${SESSION_CODE_LENGTH} characters.`
+  if (/[01OIL]/.test(raw)) return 'ambiguous'
+  if ([...raw].some((c) => !isCodeChar(c))) return 'charset'
+  if (raw.length !== SESSION_CODE_LENGTH) return 'length'
   return null
 }

@@ -97,9 +97,9 @@ describe('extractSessionCode', () => {
 
 describe('invalidCodeHint', () => {
   it('explains what is wrong', () => {
-    expect(invalidCodeHint('K7QM-9XHP')).toBe('A code has 12 characters.')
-    expect(invalidCodeHint('K7QM-9XHP-2RT0')).toBe('Codes never use 0, O, 1, I or L.')
-    expect(invalidCodeHint('K7QM-9XHP-2RT!')).toBe('Codes use only letters and digits.')
+    expect(invalidCodeHint('K7QM-9XHP')).toBe('length')
+    expect(invalidCodeHint('K7QM-9XHP-2RT0')).toBe('ambiguous')
+    expect(invalidCodeHint('K7QM-9XHP-2RT!')).toBe('charset')
     expect(invalidCodeHint('k7qm-9xhp-2rtd')).toBeNull()
   })
 })

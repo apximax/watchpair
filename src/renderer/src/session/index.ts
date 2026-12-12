@@ -5,6 +5,7 @@ export {
   formatSessionCode,
   generateSessionCode,
   invalidCodeHint,
+  type CodeProblem,
   normalizeSessionCode,
   SESSION_CODE_ALPHABET,
   SESSION_CODE_LENGTH,

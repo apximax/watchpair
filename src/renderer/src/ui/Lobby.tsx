@@ -4,6 +4,7 @@ import { PEER_HINT_AFTER_MS, type SessionSnapshot } from '../session'
 import { findLastSource, loadLastSource } from './lastSource'
 import { useCopy } from './useCopy'
 import './Lobby.css'
+import { useT } from '../i18n'
 
 /** How long "Peer left the session" stays up. */
 const PEER_LEFT_NOTICE_MS = 4000
@@ -27,6 +28,7 @@ export function Lobby({
   onShareAgain,
   onWatch,
 }: LobbyProps): React.JSX.Element {
+  const { t } = useT()
   const { status, peerSharing, peerLeftAt, error } = session
   const connected = status === 'connected'
   const peerShares = peerSharing !== null
@@ -41,14 +43,17 @@ export function Lobby({
     <div className="lobby">
       {peerLeft && (
         <div className="lobby__toast" role="status">
-          Peer left the session
+          {t('lobby.peerLeft')}
         </div>
       )}
 
       <section className="lobby__code card">
-        <div className="lobby__label">Session code</div>
+        <div className="lobby__label">{t('lobby.codeLabel')}</div>
         <div className="lobby__coderow">
-          <span className="lobby__code-text" aria-label={`Session code ${session.code}`}>
+          <span
+            className="lobby__code-text"
+            aria-label={t('lobby.codeAria', { code: session.code })}
+          >
             {first}
             <span className="lobby__dash">-</span>
             {second}
@@ -56,37 +61,39 @@ export function Lobby({
             {third}
           </span>
           <button type="button" className="btn" onClick={() => copy(session.code)}>
-            ⧉ Copy
+            ⧉ {t('lobby.copy')}
           </button>
-          {copied && <span className="lobby__copied">Copied</span>}
+          {copied && <span className="lobby__copied">{t('lobby.copied')}</span>}
         </div>
-        <p className="lobby__codehint muted">
-          Send it to the other person. It is also the session's password: share it only with them.
-        </p>
+        <p className="lobby__codehint muted">{t('lobby.codeHint')}</p>
       </section>
 
-      <section className="lobby__peers" aria-label="Participants">
+      <section className="lobby__peers" aria-label={t('lobby.participants')}>
         <div className="lobby__peer">
-          <span className="lobby__avatar lobby__avatar--me">Y</span>
+          <span className="lobby__avatar lobby__avatar--me">{t('lobby.avatar.you')}</span>
           <span className="lobby__who">
-            <b>You</b>
-            <span>this computer</span>
+            <b>{t('lobby.you')}</b>
+            <span>{t('lobby.youSub')}</span>
           </span>
         </div>
         <div className={`lobby__link${connected ? ' is-on' : ''}`}>
           <span>
-            {connected ? 'direct P2P' : status === 'joining' ? 'connecting to relays' : ''}
+            {connected
+              ? t('lobby.link.direct')
+              : status === 'joining'
+                ? t('lobby.link.joining')
+                : ''}
           </span>
         </div>
         {connected ? (
           <div className="lobby__peer">
-            <span className="lobby__avatar lobby__avatar--peer">P</span>
+            <span className="lobby__avatar lobby__avatar--peer">{t('lobby.avatar.peer')}</span>
             <span className="lobby__who">
-              <b>Peer</b>
+              <b>{t('lobby.peer')}</b>
               <span>
                 {peerShares
-                  ? `sharing${peerSharing.paused ? ' · paused for you' : ''}`
-                  : 'connected'}
+                  ? t(peerSharing.paused ? 'lobby.peer.sharingPaused' : 'lobby.peer.sharing')
+                  : t('lobby.peer.connected')}
               </span>
             </span>
           </div>
@@ -94,8 +101,8 @@ export function Lobby({
           <div className="lobby__peer is-empty">
             <span className="lobby__avatar lobby__avatar--wait" />
             <span className="lobby__who">
-              <b className="muted">Waiting for the other person…</b>
-              <span>they join with the code</span>
+              <b className="muted">{t('lobby.waiting.title')}</b>
+              <span>{t('lobby.waiting.sub')}</span>
             </span>
           </div>
         )}
@@ -104,33 +111,31 @@ export function Lobby({
       {peerSharing?.paused && (
         <div className="lobby__banner">
           <span className="lobby__banner-text">
-            <b>Peer is sharing {peerSharing.sourceName}</b>
-            <span>Paused for you, nothing is being sent. Watch to resume.</span>
+            <b>{t('lobby.paused.title', { source: peerSharing.sourceName })}</b>
+            <span>{t('lobby.paused.text')}</span>
           </span>
           <button type="button" className="btn btn--primary" onClick={onWatch}>
-            ▶ Watch
+            {t('lobby.watch')}
           </button>
         </div>
       )}
 
       {error === 'room-full' && (
         <div className="note note--error" role="alert">
-          <b>This session is full.</b> Two people are already in it. Check the code, or ask for a
-          new one.
+          <b>{t('lobby.full.title')}</b> {t('lobby.full.text')}
         </div>
       )}
 
       {(hintDue || error === 'relay-failed') && !connected && error !== 'room-full' && (
         <div className="note lobby__hint" role="status">
-          <b>Peer not showing up?</b> You use {SIGNALING_NAME} signaling: make sure the other person
-          uses the same. If relays are blocked on your network, manual connection is coming soon.
+          <b>{t('lobby.hint.title')}</b> {t('lobby.hint.text', { signaling: SIGNALING_NAME })}
         </div>
       )}
 
       <footer className="lobby__foot">
         <div className="lobby__actions">
           <button type="button" className="btn btn--ghost" onClick={onLeave}>
-            Leave
+            {t('lobby.leave')}
           </button>
           <span className="lobby__spacer" />
           {lastSource && error !== 'room-full' && (
@@ -139,10 +144,10 @@ export function Lobby({
               className="btn lobby__again"
               disabled={peerShares}
               onClick={() => onShareAgain(lastSource)}
-              title={`Share ${lastSource.name} again`}
+              title={t('lobby.shareAgain.title', { source: lastSource.name })}
             >
               <img className="lobby__again-thumb" src={lastSource.thumbnail} alt="" />
-              Share again <small>{lastSource.name}</small>
+              {t('lobby.shareAgain')} <small>{lastSource.name}</small>
             </button>
           )}
           {error !== 'room-full' && (
@@ -152,16 +157,16 @@ export function Lobby({
               disabled={peerShares}
               onClick={onShare}
             >
-              Share screen
+              {t('lobby.share')}
             </button>
           )}
         </div>
         <p className="lobby__caption muted">
           {peerShares
-            ? 'Peer is sharing. Only one stream at a time.'
+            ? t('lobby.caption.peerShares')
             : connected || error === 'room-full'
               ? ''
-              : 'You can pick what to share now.'}
+              : t('lobby.caption.canPick')}
         </p>
       </footer>
     </div>

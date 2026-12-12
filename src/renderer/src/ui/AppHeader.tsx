@@ -1,7 +1,9 @@
 import type { LobbyStatus } from '../session'
+import { LanguageSwitch } from './LanguageSwitch'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCopy } from './useCopy'
 import './AppHeader.css'
+import { useT } from '../i18n'
 
 interface AppHeaderProps {
   /** `--instance` id, shown so two local instances are easy to tell apart. */
@@ -14,25 +16,26 @@ interface AppHeaderProps {
   status?: LobbyStatus | null
 }
 
-const STATUS_PILL: Record<LobbyStatus, { text: string; tone: string }> = {
-  joining: { text: 'Joining…', tone: 'pill--warn' },
-  waiting: { text: 'Waiting for peer', tone: 'pill--warn' },
-  connected: { text: 'Connected', tone: '' },
+const STATUS_TONE: Record<LobbyStatus, string> = {
+  joining: 'pill--warn',
+  waiting: 'pill--warn',
+  connected: '',
 }
 
 /** The top bar inside the window: brand, instance, session code and status, theme switch. */
 export function AppHeader({ instance, meta, code, status }: AppHeaderProps): React.JSX.Element {
+  const { t } = useT()
   const { copied, copy } = useCopy()
   return (
     <header className="app-header">
-      <span className="app-header__brand">watchpair</span>
+      <span className="app-header__brand">{t('app.name')}</span>
       {instance && <span className="app-header__instance mono">{instance}</span>}
       {code && (
         <button
           type="button"
           className="app-header__code mono"
           onClick={() => copy(code)}
-          title="Copy the session code"
+          title={t('header.copyCode')}
         >
           {code} <span className="muted">{copied ? '✓' : '⧉'}</span>
         </button>
@@ -40,8 +43,9 @@ export function AppHeader({ instance, meta, code, status }: AppHeaderProps): Rea
       <span className="app-header__spacer" />
       {meta && <span className="app-header__meta muted">{meta}</span>}
       {status && (
-        <span className={`pill ${STATUS_PILL[status].tone}`}>{STATUS_PILL[status].text}</span>
+        <span className={`pill ${STATUS_TONE[status]}`}>{t(`header.status.${status}`)}</span>
       )}
+      <LanguageSwitch />
       <ThemeSwitch />
     </header>
   )
