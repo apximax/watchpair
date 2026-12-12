@@ -5,4 +5,7 @@ export const IPC = {
   getScreenPermission: 'permissions:get-screen',
   openScreenSettings: 'permissions:open-screen-settings',
   relaunch: 'app:relaunch',
+  setSharing: 'window:set-sharing',
+  bringToFront: 'window:bring-to-front',
+  setCloseGuard: 'window:set-close-guard',
 } as const

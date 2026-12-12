@@ -17,14 +17,39 @@ export type CheckState =
       peak: number
     }
 
+/** What the primary action does: share now, share once the peer joins, switch a running share. */
+export type StartMode = 'share' | 'when-joins' | 'change' | 'blocked'
+
 interface CaptureCheckProps {
   state: CheckState
+  mode: StartMode
   onCancel: () => void
   onRetry: () => void
+  onStart: () => void
 }
 
+const START_LABEL = {
+  share: 'check.start',
+  'when-joins': 'check.shareWhenJoins',
+  change: 'check.useSource',
+  blocked: 'check.start',
+} as const
+
+const START_HINT = {
+  share: null,
+  'when-joins': null,
+  change: 'check.changeHint',
+  blocked: 'lobby.caption.peerShares',
+} as const
+
 /** Right side of "Choose & check": live preview, audio level, track info, warnings, actions. */
-export function CaptureCheck({ state, onCancel, onRetry }: CaptureCheckProps): React.JSX.Element {
+export function CaptureCheck({
+  state,
+  mode,
+  onCancel,
+  onRetry,
+  onStart,
+}: CaptureCheckProps): React.JSX.Element {
   const { t } = useT()
   const live = state.status === 'live' ? state : null
   const video = live?.info.video ?? null
@@ -89,12 +114,19 @@ export function CaptureCheck({ state, onCancel, onRetry }: CaptureCheckProps): R
       )}
 
       <div className="capture-check__actions">
-        <span className="capture-check__hint muted">{t('check.sessionHint')}</span>
+        <span className="capture-check__hint muted">
+          {START_HINT[mode] ? t(START_HINT[mode]) : ''}
+        </span>
         <button type="button" className="btn" onClick={onCancel} disabled={state.status === 'idle'}>
           {t('check.cancel')}
         </button>
-        <button type="button" className="btn btn--primary" disabled>
-          {t('check.start')}
+        <button
+          type="button"
+          className="btn btn--primary"
+          disabled={!live || mode === 'blocked'}
+          onClick={onStart}
+        >
+          {t(START_LABEL[mode])}
         </button>
       </div>
     </section>

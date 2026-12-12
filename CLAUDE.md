@@ -129,7 +129,11 @@ src/renderer/src/
   - The session code is the room id and the room password (Trystero encrypts SDP with a key derived from it); `maxUsers: 2`.
   - Trystero keeps the page's peer id across rooms, and the other side won't accept the same peer id after it left. So Leave reloads the window (`App.tsx`); a rejoin without the reload never connects.
   - A peer that vanishes without leaving (killed, network gone) stays "connected" on the other side for up to ~a minute.
+  - Sharing protocol (`session/signalingSession.ts`), on the `share` control channel: `{type:'start', source, nonce}` then the stream as media; `{type:'stop'}`. One share at a time; on a simultaneous start the lower nonce wins on both sides and the other gets `notice: 'peer-shared-first'`. A share started before the peer joins is sent on join. The session owns the shared stream and stops it when the share ends (stop, window closed, peer left). Change source = remove the old stream, add the new one.
+  - "Stop watching" is local for now (`setWatching`); #46 makes the sender pause.
   - Two dev servers re-optimizing deps at the same time (e.g. right after `npm install`) can break each other: start `dev:a`, wait for its window, then `dev:b`.
+- Window (`src/main/window.ts`, `window.watchpair.window`): `setSharing` turns on content protection while we share (our window never appears in the capture); `bringToFront` when the peer starts sharing (no fullscreen); `setCloseGuard` with localized texts makes closing the window during a session ask first. The main window has `backgroundThrottling: false` and `autoplayPolicy: 'no-user-gesture-required'` (the viewer plays with sound at once).
+- Testing a real share needs two signed builds (capture permission): `open -n dist/mac-arm64/watchpair.app --args --instance=a --remote-debugging-port=9227`, and the same with `--instance=b` and `9228`.
 - ESLint 10 is used without `eslint-plugin-react`, which does not support ESLint 10 yet. Hooks are covered by `eslint-plugin-react-hooks`.
 - Electron 45 no longer downloads its binary on install, and electron-vite needs it there. `postinstall` runs `install-electron` to fetch it.
 - TypeScript is pinned to 6.0.x because typescript-eslint supports only `<6.1`.

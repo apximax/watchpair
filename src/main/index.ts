@@ -4,6 +4,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { parseInstanceId } from '../shared/instance'
 import { registerCaptureIpc, registerDisplayMediaHandler } from './capture'
 import { registerPermissionsIpc } from './permissions'
+import { installCloseGuard, registerWindowIpc } from './window'
 
 // `--instance=<id>` runs a separate copy with its own user data (two peers on one machine).
 const instanceId = parseInstanceId(process.argv)
@@ -32,10 +33,15 @@ function createWindow(): void {
       nodeIntegration: false,
       sandbox: true,
       additionalArguments: instanceId ? [`--instance=${instanceId}`] : [],
+      // Keep encoding and stats at full speed while the window is behind the movie.
+      backgroundThrottling: false,
+      // The viewer's video plays with sound without a click.
+      autoplayPolicy: 'no-user-gesture-required',
     },
   })
 
   window.once('ready-to-show', () => window.show())
+  installCloseGuard(window)
 
   // Keep our title (with the instance id) instead of the page's <title>.
   window.on('page-title-updated', (event) => {
@@ -60,6 +66,7 @@ void app.whenReady().then(() => {
   registerCaptureIpc(rendererUrl)
   registerDisplayMediaHandler(rendererUrl)
   registerPermissionsIpc(rendererUrl)
+  registerWindowIpc(rendererUrl)
   createWindow()
 
   app.on('activate', () => {

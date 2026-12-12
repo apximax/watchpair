@@ -36,14 +36,16 @@ export function Lobby({
   const lastSource = useLastSource()
   const hintDue = useAfter(status === 'waiting', PEER_HINT_AFTER_MS)
   const peerLeft = useRecent(peerLeftAt, PEER_LEFT_NOTICE_MS)
+  const sharedFirst =
+    useRecent(session.noticeAt, PEER_LEFT_NOTICE_MS) && session.notice === 'peer-shared-first'
 
   const [first, second, third] = session.code.split('-')
 
   return (
     <div className="lobby">
-      {peerLeft && (
+      {(peerLeft || sharedFirst) && (
         <div className="lobby__toast" role="status">
-          {t('lobby.peerLeft')}
+          {peerLeft ? t('lobby.peerLeft') : t('lobby.notice.sharedFirst')}
         </div>
       )}
 

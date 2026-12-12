@@ -1,11 +1,23 @@
 /** What the lobby (S2) shows; the session state machine (#15) will refine it. */
 export type LobbyStatus = 'joining' | 'waiting' | 'connected'
 
-/** The peer's stream as the lobby sees it; `paused` after "Stop watching" (#46). */
+/** The peer's share. `paused`: we pressed "Stop watching" (local now; #46 pauses the sender). */
 export interface PeerSharing {
   sourceName: string
   paused: boolean
+  /** The received stream; null until the media arrives. */
+  stream: MediaStream | null
 }
+
+/** Our own share. `live`: sent to the peer; false while waiting for one ("share when peer joins"). */
+export interface LocalSharing {
+  sourceName: string
+  stream: MediaStream
+  live: boolean
+}
+
+/** One-off notices: our share lost a simultaneous start. */
+export type SessionNotice = 'peer-shared-first'
 
 export interface SessionSnapshot {
   code: string
@@ -15,6 +27,9 @@ export interface SessionSnapshot {
   peerLeftAt: number | null
   /** `room-full`: we were refused (two people are in); `relay-failed`: relays unreachable. */
   error: SessionError | null
+  localSharing: LocalSharing | null
+  notice: SessionNotice | null
+  noticeAt: number | null
 }
 
 export type SessionError = 'room-full' | 'relay-failed'
@@ -26,6 +41,17 @@ export interface Session {
   onChange(listener: (snapshot: SessionSnapshot) => void): () => void
   /** Leaves the room; resolves once the backend has left. */
   leave(): Promise<void>
+  /**
+   * Shares a captured stream; the session owns it from now on and stops it when the share ends.
+   * Refused (false, stream stopped) while the peer is sharing.
+   */
+  startSharing(stream: MediaStream, sourceName: string): boolean
+  /** Ends our share on both sides. */
+  stopSharing(): void
+  /** Switches our share to another captured stream. */
+  replaceSource(stream: MediaStream, sourceName: string): void
+  /** "Stop watching" / "Watch" for the peer's share. */
+  setWatching(watching: boolean): void
 }
 
 /** The lobby suggests checking signaling after this long without a peer. */

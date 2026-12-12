@@ -21,6 +21,8 @@ function fakeSignaling(ready: Promise<void> = Promise.resolve()) {
     onPeerJoin: join.add,
     onPeerLeave: leave.add,
     onError: error.add,
+    onMessage: () => () => {},
+    onPeerStream: () => () => {},
     leave: vi.fn(async () => {}),
   } as unknown as SignalingRoom
   const signaling: Signaling = { name: 'nostr', join: vi.fn(() => room) }
