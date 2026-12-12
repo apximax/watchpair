@@ -1,0 +1,54 @@
+.session-full {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 440px;
+  margin: 10vh auto 0;
+  padding: 32px 28px;
+  text-align: center;
+}
+
+.session-full h2 {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.session-full p {
+  margin: 0;
+}
+
+.session-full__seats {
+  display: flex;
+  gap: 10px;
+}
+
+.session-full__seats span {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--danger-border);
+  border-radius: 50%;
+  background: var(--danger-bg);
+}
+
+.session-full__badge {
+  color: var(--danger-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.session-full__code {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.06em;
+}
+
+.session-full .btn {
+  margin-top: 10px;
+}

@@ -43,4 +43,9 @@ describe('resolveView', () => {
       resolveView(lobby, { ...peer, peerSharing: { ...peer.peerSharing, paused: true } }),
     ).toBe('lobby')
   })
+
+  it('shows the full-session screen when we were refused', () => {
+    expect(resolveView(lobby, { ...base, status: 'waiting', error: 'room-full' })).toBe('full')
+    expect(resolveView(choose, { ...base, error: 'room-full' })).toBe('full')
+  })
 })

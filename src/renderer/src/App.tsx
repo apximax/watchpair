@@ -16,6 +16,7 @@ import {
   ChooseSource,
   Lobby,
   PermissionBanner,
+  SessionFull,
   SharingView,
   StartScreen,
   Viewer,
@@ -97,8 +98,8 @@ export function App(): React.JSX.Element {
       <AppHeader
         instance={instance}
         meta={session ? undefined : `${platform} · ${formatVersions(versions)}`}
-        code={snapshot && view !== 'lobby' ? snapshot.code : null}
-        status={snapshot?.status ?? null}
+        code={snapshot && view !== 'lobby' && view !== 'full' ? snapshot.code : null}
+        status={view === 'full' ? 'full' : (snapshot?.status ?? null)}
       />
       <main className={`app__content${view === 'viewer' ? ' app__content--full' : ''}`}>
         {view !== 'viewer' && <PermissionBanner onStatus={onPermission} />}
@@ -106,6 +107,11 @@ export function App(): React.JSX.Element {
           <StartScreen
             onCreate={() => enter(generateSessionCode())}
             onJoin={(code) => enter(formatSessionCode(code))}
+          />
+        ) : view === 'full' ? (
+          <SessionFull
+            code={snapshot.code}
+            onBack={() => void leave().then(() => setScreen({ name: 'start' }))}
           />
         ) : view === 'lobby' ? (
           <Lobby

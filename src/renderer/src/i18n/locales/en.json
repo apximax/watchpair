@@ -48,8 +48,6 @@
   "lobby.paused.title": "Peer is sharing {source}",
   "lobby.paused.text": "You stopped watching. Watch to resume.",
   "lobby.watch": "▶ Watch",
-  "lobby.full.title": "This session is full.",
-  "lobby.full.text": "Two people are already in it. Check the code, or ask for a new one.",
   "lobby.hint.title": "Peer not showing up?",
   "lobby.hint.text": "You use {signaling} signaling: make sure the other person uses the same. If relays are blocked on your network, manual connection is coming soon.",
   "lobby.leave": "Leave",
@@ -129,5 +127,11 @@
   "closeGuard.message": "Leave the session and quit?",
   "closeGuard.detail": "The session ends for you, and any share stops.",
   "closeGuard.leave": "Leave and quit",
-  "closeGuard.cancel": "Cancel"
+  "closeGuard.cancel": "Cancel",
+  "header.status.full": "Session full",
+  "full.title": "This session is full",
+  "full.text": "Two people are already in it. Check the code, or ask the other person for a new one.",
+  "full.code": "Code: {code}",
+  "full.seats": "{taken}/{total} seats taken",
+  "full.back": "Back to start"
 }
