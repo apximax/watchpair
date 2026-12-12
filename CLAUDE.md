@@ -14,6 +14,8 @@ A desktop app (Electron) for watching together. Two peers join a session by a co
 | `npm run dev:a` / `dev:b`         | Two instances side by side, one per terminal (see below)  |
 | `npm run build`                   | Type-check, then build to `out/`                          |
 | `npm start`                       | Run the built app from `out/`                             |
+| `npm run dist:mac`                | Build the macOS `.dmg` (arm64) into `dist/`, macOS only   |
+| `npm run dist:win`                | Build the Windows `.exe` into `dist/` (CI does this)      |
 | `npm run lint`                    | ESLint                                                    |
 | `npm run format` / `format:check` | Prettier write / check                                    |
 | `npm run typecheck`               | `tsc` for node (main, preload, shared) and web (renderer) |
@@ -64,6 +66,22 @@ src/renderer/src/
   - Conventional Commits.
   - PR bodies say `Closes #N`.
 - Code, comments, commits, PRs and issues are in English.
+
+## Builds
+
+- **Windows `.exe`: CI only.** Use the "Build Windows" workflow (`.github/workflows/build-windows.yml`). It runs:
+  - manually: Actions → Build Windows → Run workflow, or `gh workflow run build-windows.yml --ref main`;
+  - on `v*` tags;
+  - on PRs that change `electron-builder.yml` or the workflow.
+
+  The installer is a workflow artifact `watchpair-win-<version>-<sha7>`, downloadable with `gh run download`. A `prune` job keeps only the **2 latest** artifacts.
+
+- **macOS `.dmg`: locally only**, with `npm run dist:mac` → `dist/watchpair-<version>-arm64.dmg`. It is never built in CI, because macOS minutes cost ~6× Windows.
+- **Signing:**
+  - Windows builds are unsigned. On first run, SmartScreen needs "More info → Run anyway".
+  - macOS builds are ad-hoc signed for now, with no hardened runtime and no notarization. A downloaded `.dmg` needs System Settings → Privacy & Security → "Open Anyway".
+  - Until #5 is done, every rebuild resets the macOS Screen Recording and System Audio permissions.
+- **Info.plist:** `NSAudioCaptureUsageDescription` (required for system audio on macOS 14.2+) and `NSScreenCaptureUsageDescription` are set in `electron-builder.yml`.
 
 ## Notes
 

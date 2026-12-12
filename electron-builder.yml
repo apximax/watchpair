@@ -1,8 +1,31 @@
-# Minimal config. Targets, Info.plist entries and signing come in #4 and #5.
+# Windows .exe is built in CI (.github/workflows/build-windows.yml); macOS .dmg only locally (npm run dist:mac).
 appId: com.apximax.watchpair
 productName: watchpair
 directories:
   buildResources: build
+  output: dist
 files:
   - out/**
   - package.json
+publish: null
+
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: ${productName}-${version}-setup.${ext}
+
+mac:
+  target:
+    - target: dmg
+      arch: [arm64]
+  # Ad-hoc signature: unsigned arm64 apps don't launch. A stable self-signed identity comes in #5.
+  identity: '-'
+  # Hardened runtime is only needed for notarization; with an ad-hoc signature it can block launch.
+  hardenedRuntime: false
+  extendInfo:
+    NSAudioCaptureUsageDescription: watchpair streams your system audio to the other person in the session.
+    NSScreenCaptureUsageDescription: watchpair streams your screen or a window to the other person in the session.
+dmg:
+  artifactName: ${productName}-${version}-${arch}.${ext}

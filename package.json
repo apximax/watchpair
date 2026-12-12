@@ -11,6 +11,8 @@
     "dev:b": "electron-vite dev -- --instance=b",
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
+    "dist:win": "npm run build && electron-builder --win",
+    "dist:mac": "npm run build && electron-builder --mac",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

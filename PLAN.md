@@ -24,9 +24,9 @@ In:
 - Streamer bar with a "stop" button.
 - Connection status indicator.
 - Auto-reconnect for about 30 s.
-- Builds made by GitHub Actions:
-  - Windows `.exe`, unsigned.
-  - macOS `.dmg`, signed with a stable self-signed certificate.
+- Builds (decided 2026-12-12, to stay within the free Actions tier):
+  - Windows `.exe`, unsigned, built by GitHub Actions. CI keeps only the 2 latest build artifacts.
+  - macOS `.dmg`, arm64, built **locally only** (`npm run dist:mac`) and signed with a stable self-signed certificate.
 - Platforms: Windows 10/11 first, macOS 14.2+ required. Linux is a non-goal.
 
 Out (post-MVP): see the last section.
@@ -42,9 +42,10 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
 - Scaffold Electron + TypeScript + React with electron-vite and npm. Add ESLint, Prettier and Vitest. Add `CLAUDE.md`.
 - Dev mode that runs two app instances on one machine, each with its own user-data dir.
 - GitHub Actions:
-  - Run lint, type-check and tests on every push and PR.
-  - Build the Windows `.exe` and the macOS `.dmg` (arm64 + x64) with electron-builder.
-- macOS signing with a stable self-signed certificate kept in GitHub Secrets, so Screen Recording and System Audio permissions survive updates.
+  - Run lint, type-check and tests on every PR and on main.
+  - Build the Windows `.exe` with electron-builder (manually, on `v*` tags, and on PRs that change the packaging). Keep only the 2 latest artifacts.
+- The macOS `.dmg` is built locally (`npm run dist:mac`), not in CI: macOS runner minutes cost ~6× Windows.
+- Local macOS signing with a stable self-signed certificate from the keychain, so Screen Recording and System Audio permissions survive updates.
 
 ### M1: Capture
 
@@ -87,7 +88,7 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
 
 ### M5: MVP release
 
-- Final builds from CI. Write first-run instructions for Windows (SmartScreen: "Run anyway") and macOS (Privacy & Security: "Open Anyway", permissions).
+- Final builds: Windows from CI, macOS locally. Write first-run instructions for Windows (SmartScreen: "Run anyway") and macOS (Privacy & Security: "Open Anyway", permissions).
 - The "movie night" test: a full movie between two machines. Record the issues found.
 
 ## Post-MVP (GitHub issues labelled `post-mvp`)
