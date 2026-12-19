@@ -1,4 +1,10 @@
-import { formatAudio, type AudioActivity, type AudioFormat, type StreamInfo } from '../media'
+import {
+  appAudioDetail,
+  formatAudio,
+  type AudioActivity,
+  type AudioFormat,
+  type StreamInfo,
+} from '../media'
 import { AudioMeter } from './AudioMeter'
 import { CapturePreview } from './CapturePreview'
 import './CaptureCheck.css'
@@ -59,6 +65,7 @@ export function CaptureCheck({
       ? `${video.width}×${video.height}${video.frameRate ? ` · ${video.frameRate}` : ''}`
       : null
   const audioFormat = audio ? audioText(formatAudio(audio), t) : null
+  const appDetail = appAudioDetail(live?.stream.getAudioTracks()[0])
 
   return (
     <section className="capture-check card" aria-live="polite">
@@ -109,6 +116,7 @@ export function CaptureCheck({
             )}
             {audioFormat && <span className="chip">{audioFormat}</span>}
           </div>
+          {appDetail && <p className="note">{t('check.appAudio', { detail: appDetail })}</p>}
           <AudioWarning hasTrack={audio !== null} activity={live.audio} />
         </>
       )}

@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from 'electron'
-import type { CaptureSource, CloseGuard, WatchpairApi } from '../shared/api'
+import type { AppAudioStarted, CaptureSource, CloseGuard, WatchpairApi } from '../shared/api'
 import type { ScreenPermissionState } from '../shared/permissions'
 import { parseInstanceId } from '../shared/instance'
 import { IPC } from '../shared/ipc'
@@ -29,6 +29,16 @@ const api: WatchpairApi = {
     bringToFront: (): Promise<void> => ipcRenderer.invoke(IPC.bringToFront),
     setCloseGuard: (guard: CloseGuard | null): Promise<void> =>
       ipcRenderer.invoke(IPC.setCloseGuard, guard),
+  },
+  appAudio: {
+    isSupported: (): Promise<boolean> => ipcRenderer.invoke(IPC.appAudioSupported),
+    start: (): Promise<AppAudioStarted> => ipcRenderer.invoke(IPC.appAudioStart),
+    stop: (): Promise<void> => ipcRenderer.invoke(IPC.appAudioStop),
+    onData: (listener: (samples: Float32Array) => void): (() => void) => {
+      const handler = (_event: unknown, samples: Float32Array): void => listener(samples)
+      ipcRenderer.on(IPC.appAudioData, handler)
+      return () => ipcRenderer.removeListener(IPC.appAudioData, handler)
+    },
   },
 }
 

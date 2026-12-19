@@ -9,5 +9,5 @@ export {
 } from './audioActivity'
 export { monitorAudioLevel } from './audioMonitor'
 export { litSegments, METER_FLOOR_DB, peakToPercent } from './level'
-export { startCapture, stopCapture, SYSTEM_AUDIO_CONSTRAINTS } from './capture'
+export { appAudioDetail, startCapture, stopCapture, SYSTEM_AUDIO_CONSTRAINTS } from './capture'
 export { describeStream, formatAudio, type AudioFormat, type StreamInfo } from './streamInfo'

@@ -9,6 +9,7 @@ export interface WatchpairApi {
   capture: CaptureApi
   permissions: PermissionsApi
   window: WindowApi
+  appAudio: AppAudioApi
 }
 
 export interface RuntimeVersions {
@@ -60,4 +61,21 @@ export interface WindowApi {
   bringToFront(): Promise<void>
   /** Ask before closing (localized texts), or null to close without asking. */
   setCloseGuard(guard: CloseGuard | null): Promise<void>
+}
+
+/** Started per-app audio capture (spike for #27). */
+export interface AppAudioStarted {
+  sampleRate: number
+  /** What is captured or excluded, for diagnostics. */
+  detail: string
+}
+
+/** Per-app audio (spike for #27): audio of the shared window's app, or all but voice chats. */
+export interface AppAudioApi {
+  isSupported(): Promise<boolean>
+  /** Starts capturing for the selected source; PCM (interleaved stereo Float32) goes to onData. */
+  start(): Promise<AppAudioStarted>
+  stop(): Promise<void>
+  /** Subscribes to PCM chunks; returns an unsubscribe function. */
+  onData(listener: (samples: Float32Array) => void): () => void
 }
