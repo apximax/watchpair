@@ -1,3 +1,4 @@
+import type { SignalingName } from '../signaling'
 import type { SessionStatus } from './status'
 
 /** The peer's share. `paused`: we pressed "Stop watching" (local now; #46 pauses the sender). */
@@ -51,6 +52,10 @@ export interface Session {
   replaceSource(stream: MediaStream, sourceName: string): void
   /** "Stop watching" / "Watch" for the peer's share. */
   setWatching(watching: boolean): void
+  /** WebRTC stats of the connection to the peer, or null without a direct connection. */
+  getStats(): Promise<RTCStatsReport | null>
+  /** The signaling backend in use (shown in the stats). */
+  readonly signaling: SignalingName
 }
 
 /** The lobby suggests checking signaling after this long without a peer. */

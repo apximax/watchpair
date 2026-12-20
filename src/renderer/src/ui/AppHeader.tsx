@@ -1,4 +1,5 @@
 import { LanguageSwitch } from './LanguageSwitch'
+import type { ConnectionStats } from '../media'
 import { StatusPill, type PillStatus } from './StatusPill'
 import { ThemeSwitch } from './ThemeSwitch'
 import { useCopy } from './useCopy'
@@ -14,10 +15,20 @@ interface AppHeaderProps {
   code?: string | null
   /** Session status pill; refined by the status indicator (#15). */
   status?: PillStatus | null
+  /** Live stats behind the status pill (#20). */
+  stats?: ConnectionStats | null
+  signaling?: string
 }
 
 /** The top bar inside the window: brand, instance, session code and status, theme switch. */
-export function AppHeader({ instance, meta, code, status }: AppHeaderProps): React.JSX.Element {
+export function AppHeader({
+  instance,
+  meta,
+  code,
+  status,
+  stats,
+  signaling,
+}: AppHeaderProps): React.JSX.Element {
   const { t } = useT()
   const { copied, copy } = useCopy()
   return (
@@ -36,7 +47,7 @@ export function AppHeader({ instance, meta, code, status }: AppHeaderProps): Rea
       )}
       <span className="app-header__spacer" />
       {meta && <span className="app-header__meta muted">{meta}</span>}
-      {status && <StatusPill status={status} />}
+      {status && <StatusPill status={status} stats={stats} signaling={signaling} />}
       <LanguageSwitch />
       <ThemeSwitch />
     </header>

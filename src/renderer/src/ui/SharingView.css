@@ -111,3 +111,36 @@
   flex: 1;
   height: 42px;
 }
+
+/* Stat tiles (#20, mockup sharing.html .sh-stats) */
+.sharing__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sharing__stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.sharing__stat small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sharing__stat b {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.sharing__stat em {
+  color: var(--muted);
+  font-size: 11px;
+  font-style: normal;
+}

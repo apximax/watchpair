@@ -237,6 +237,14 @@ export function createSignalingSession(
       if (share.live) announce(share)
       update({ localSharing: share })
     },
+    async getStats() {
+      for (const id of peers) {
+        const connection = room.connection(id)
+        if (connection) return connection.getStats()
+      }
+      return null
+    },
+    signaling: signaling.name,
     setWatching(watching) {
       if (state.peerSharing) update({ peerSharing: { ...state.peerSharing, paused: !watching } })
     },
