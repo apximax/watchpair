@@ -15,10 +15,12 @@ import {
   AppHeader,
   ChooseSource,
   Lobby,
+  NewYearDecor,
   PermissionBanner,
   SessionFull,
   SharingView,
   StartScreen,
+  useConnectionStats,
   Viewer,
 } from './ui'
 import type { StartMode } from './ui/CaptureCheck'
@@ -37,6 +39,11 @@ export function App(): React.JSX.Element {
   const [pickerKey, setPickerKey] = useState(0)
   const lastStatus = useRef<ScreenPermission | null>(null)
   const view = resolveView(screen, snapshot)
+  // Stats while a share flows between us (#20).
+  const streaming =
+    snapshot?.status === 'connected' &&
+    (snapshot.localSharing?.live === true || snapshot.peerSharing !== null)
+  const stats = useConnectionStats(session, streaming)
 
   const onPermission = useCallback((status: ScreenPermission) => {
     const previous = lastStatus.current
@@ -95,11 +102,24 @@ export function App(): React.JSX.Element {
 
   return (
     <>
+      <NewYearDecor
+        scene={
+          view === 'viewer'
+            ? 'none'
+            : snapshot?.localSharing
+              ? 'still'
+              : view === 'lobby'
+                ? 'lobby'
+                : 'full'
+        }
+      />
       <AppHeader
         instance={instance}
         meta={session ? undefined : `${platform} · ${formatVersions(versions)}`}
         code={snapshot && view !== 'lobby' && view !== 'full' ? snapshot.code : null}
         status={view === 'full' ? 'full' : (snapshot?.status ?? null)}
+        stats={stats}
+        signaling={session?.signaling}
       />
       <main className={`app__content${view === 'viewer' ? ' app__content--full' : ''}`}>
         {view !== 'viewer' && <PermissionBanner onStatus={onPermission} />}
@@ -125,6 +145,7 @@ export function App(): React.JSX.Element {
           <SharingView
             sharing={snapshot.localSharing}
             status={snapshot.status}
+            stats={stats}
             onChangeSource={() => setScreen({ name: 'choose', autoPickLast: false, change: true })}
             onStop={() => session.stopSharing()}
           />
@@ -132,6 +153,8 @@ export function App(): React.JSX.Element {
           <Viewer
             sharing={snapshot.peerSharing}
             status={snapshot.status}
+            stats={stats}
+            signaling={session.signaling}
             onStopWatching={() => session.setWatching(false)}
           />
         ) : (

@@ -7,3 +7,72 @@
     opacity: 0.3;
   }
 }
+
+/* Stats popover (#20, screen map S9) */
+.status-pill__wrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.status-pill--button {
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.status-pill--button:hover {
+  background: var(--surface-2);
+}
+
+.status-pill__popover {
+  position: absolute;
+  right: 0;
+  z-index: 20;
+  width: 260px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--popover-bg);
+  box-shadow: var(--popover-shadow);
+}
+
+.status-pill__popover--below {
+  top: calc(100% + 8px);
+}
+
+.status-pill__popover--above {
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: auto;
+}
+
+.status-pill__title {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.status-pill__popover dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.status-pill__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  font-size: 12px;
+}
+
+.status-pill__row dt {
+  color: var(--muted);
+}
+
+.status-pill__row dd {
+  margin: 0;
+  color: var(--text);
+}

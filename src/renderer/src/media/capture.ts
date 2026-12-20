@@ -12,8 +12,19 @@ export const SYSTEM_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
 }
 
 /**
+ * Video constraints: the source's own size, scaled down (aspect kept, never up) to fit
+ * 2560×1440, at 60 fps. Chromium's default is 30 fps at full size (3024×1964 on a Retina Mac).
+ * Frames only arrive when the source changes, so a still screen sends far fewer.
+ */
+export const VIDEO_CONSTRAINTS: MediaTrackConstraints = {
+  width: { max: 2560 },
+  height: { max: 1440 },
+  frameRate: { ideal: 60, max: 60 },
+}
+
+/**
  * Captures the source selected in the picker (main answers getDisplayMedia with it) together
- * with system audio. Video quality constraints come in #19.
+ * with system audio.
  */
 export async function startCapture(): Promise<MediaStream> {
   // Spike for #27: per-app audio instead of the system mix where the OS supports it.
@@ -22,7 +33,10 @@ export async function startCapture(): Promise<MediaStream> {
     localStorage.getItem('watchpair.appAudio') !== 'off' &&
     (await window.watchpair.appAudio.isSupported().catch(() => false))
   if (appAudio) {
-    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false })
+    const stream = await navigator.mediaDevices.getDisplayMedia({
+      video: VIDEO_CONSTRAINTS,
+      audio: false,
+    })
     try {
       const { track, detail } = await startAppAudio()
       appAudioDetails.set(track, detail)
@@ -33,7 +47,10 @@ export async function startCapture(): Promise<MediaStream> {
       stopCapture(stream)
     }
   }
-  return navigator.mediaDevices.getDisplayMedia({ video: true, audio: SYSTEM_AUDIO_CONSTRAINTS })
+  return navigator.mediaDevices.getDisplayMedia({
+    video: VIDEO_CONSTRAINTS,
+    audio: SYSTEM_AUDIO_CONSTRAINTS,
+  })
 }
 
 const appAudioDetails = new WeakMap<MediaStreamTrack, string>()

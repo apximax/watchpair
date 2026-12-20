@@ -7,32 +7,37 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface);
-  cursor: pointer;
-}
-
-.theme-switch:hover {
-  background: var(--surface-2);
 }
 
 .theme-switch__dot {
   display: block;
   width: 12px;
   height: 12px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
   opacity: 0.5;
+  cursor: pointer;
   transition: opacity 120ms;
 }
 
-.theme-switch__dot--cool {
+.theme-switch__dot:hover {
+  opacity: 0.85;
+}
+
+.theme-switch__dot--night-aurora {
   background: var(--theme-cool);
 }
 
-.theme-switch__dot--warm {
+.theme-switch__dot--cinema-glass {
   background: var(--theme-warm);
 }
 
-.theme-switch[data-active='night-aurora'] .theme-switch__dot--cool,
-.theme-switch[data-active='cinema-glass'] .theme-switch__dot--warm {
+.theme-switch__dot--new-year {
+  background: var(--theme-festive);
+}
+
+.theme-switch__dot[aria-pressed='true'] {
   opacity: 1;
   box-shadow:
     0 0 0 2px var(--bg),

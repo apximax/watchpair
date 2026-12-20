@@ -1,6 +1,7 @@
 /*
  * UI themes as design tokens. The theme is `data-theme` on <html> (see theme.ts).
- * Both themes share shape, type and effects and differ only in colour.
+ * The themes share shape, type and effects and differ only in colour.
+ * New Year Night (seasonal) also has decorations (NewYearDecor.tsx, NewYearDecor.css).
  * Mirrors the design site: https://apximax.github.io/watchpair-design/theme.html
  * (~/my-projects/watchpair-design/assets/tokens.css). Change both together.
  */
@@ -39,6 +40,8 @@
   --overlay-text: #ffffff;
   --theme-cool: linear-gradient(135deg, #5b3cff, #00b3ff);
   --theme-warm: linear-gradient(135deg, #ffc061, #ff7a3d);
+  --theme-festive: linear-gradient(135deg, #1f9a6a, #e0203a);
+  --snow: #ffffffd0;
 }
 
 /* Night Aurora (default): cool glass, one warm accent */
@@ -57,6 +60,8 @@
   --accent-bg: #f5a524;
   --accent-text: #1a1206;
   --accent-shadow: 0 8px 26px #f5a52460, inset 0 1px 0 #ffffff66;
+  --popover-shadow: 0 12px 32px #0009;
+  --popover-bg: #141833f2;
   --sel-glow: 0 0 28px #f5a52445;
   --meter-off: #ffffff14;
   --meter-on: #f5a524;
@@ -79,10 +84,53 @@
   --accent-bg: linear-gradient(135deg, #ffc061, #ff7a3d);
   --accent-text: #1c0f04;
   --accent-shadow: 0 8px 26px #ff8a3d55, inset 0 1px 0 #ffffff66;
+  --popover-shadow: 0 12px 32px #0009;
+  --popover-bg: #1d1717f2;
   --sel-glow: 0 0 28px #ff9a3d50;
   --meter-off: #ffffff12;
   --meter-on: #ffb04d;
   --meter-hi: #ff6a3d;
   --ok: #6ee7a8;
   --bad: #ff7a7a;
+}
+
+/* New Year Night (seasonal): winter night, fir-green and garland glow, red-and-gold accent */
+[data-theme='new-year'] {
+  --backdrop:
+    radial-gradient(circle at 14% 22%, #1f8a62 0, transparent 40%),
+    radial-gradient(circle at 86% 20%, #2f56d6 0, transparent 36%),
+    radial-gradient(circle at 70% 108%, #d62a42 0, transparent 40%),
+    radial-gradient(circle at 22% 104%, #ffb547 0, transparent 30%), #060c1a;
+  --bg: #0a1424b8;
+  --surface: #ffffff0c;
+  --surface-2: #ffffff1e;
+  --border: #ffffff1c;
+  --text: #f4f8ff;
+  --muted: #a2b2c9;
+  --accent: #ff5c6c;
+  --accent-bg: linear-gradient(135deg, #ff5a64, #d81f3a);
+  --accent-text: #fff8f2;
+  --accent-shadow: 0 8px 26px #e0203a55, inset 0 1px 0 #ffffff55;
+  --popover-shadow: 0 12px 32px #0009;
+  --popover-bg: #0e1a2ef2;
+  --sel-glow: 0 0 28px #ffc94d45;
+  --meter-off: #ffffff14;
+  --meter-on: #ffc94d;
+  --meter-hi: #ff5c6c;
+  --ok: #6ef0b0;
+  --bad: #ff8a9a;
+  /* Decorations: garland, baubles, snow caps, drifts, tree, Santa hat */
+  --garland-wire: #ffffff45;
+  --bulb-red: #ff4d5e;
+  --bulb-gold: #ffc94d;
+  --bulb-green: #4de0a0;
+  --bulb-blue: #6ab8ff;
+  --shine: #ffffffb0;
+  --snow-cap: #eef5ffeb;
+  --cap-shadow: #00000055;
+  --drift: #dfeaff33;
+  --fir-top: #2fbf7f;
+  --fir-bottom: #0f6a45;
+  --trunk: #6b4226;
+  --hat-shade: #b0172e;
 }
