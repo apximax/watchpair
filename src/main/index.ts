@@ -2,6 +2,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { app, BrowserWindow, shell } from 'electron'
 import { parseInstanceId } from '../shared/instance'
+import { registerAppAudioIpc } from './appAudio'
 import { registerCaptureIpc, registerDisplayMediaHandler } from './capture'
 import { registerPermissionsIpc } from './permissions'
 import { installCloseGuard, registerWindowIpc } from './window'
@@ -67,6 +68,7 @@ void app.whenReady().then(() => {
   registerDisplayMediaHandler(rendererUrl)
   registerPermissionsIpc(rendererUrl)
   registerWindowIpc(rendererUrl)
+  registerAppAudioIpc(rendererUrl)
   createWindow()
 
   app.on('activate', () => {

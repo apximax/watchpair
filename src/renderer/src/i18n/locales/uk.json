@@ -79,6 +79,7 @@
   "check.audioStopped": "зупинено",
   "check.audioMissing": "не захоплюється",
   "check.videoEnded": "відео зупинилося",
+  "check.appAudio": "Звук застосунку: {detail}",
   "check.fps": "{fps} кадр/с",
   "check.mono": "моно",
   "check.stereo": "стерео",
