@@ -53,6 +53,24 @@ The negotiated H.264 is High `64001f`. VideoToolbox encodes it at full resolutio
   - Revisit after the Windows test. Try it with `localStorage['watchpair.codec'] = 'H265'`.
 - **AV1:** offered, but software only (libaom) on this machine. Not useful at 1440p60.
 
+## Capture: 1440p60 (#19)
+
+- `getDisplayMedia` asks for `{ width: { max: 2560 }, height: { max: 1440 }, frameRate: { ideal: 60, max: 60 } }` (`media/capture.ts`).
+- Chromium scales the source down to fit the box, keeps the aspect ratio and never upscales (`resizeMode: crop-and-scale`).
+- Without the constraints it captured 3024×1964 at 30 fps.
+- Frames only arrive when the source changes, so a still screen gives far fewer than 60.
+
+Results on macOS, two signed instances, after 30 s:
+
+| Source                          | Captured  | Capture fps | Sent fps | Viewer fps | Encoder      | Bitrate   |
+| ------------------------------- | --------- | ----------- | -------- | ---------- | ------------ | --------- |
+| Window, 60 fps canvas animation | 2560×1400 | 58          | 58       | 57.3       | VideoToolbox | 7.1 Mbps  |
+| Whole screen, Retina 3024×1964  | 2216×1438 | 56          | 57       | 56.7       | VideoToolbox | 9.7 Mbps  |
+| QuickTime window, 4K video      | 2556×1438 | 58          | 57       | 57.7       | VideoToolbox | 11.2 Mbps |
+
+- Capture fps is the media-source `framesPerSecond`.
+- Viewer fps is from `getVideoPlaybackQuality` over 3 s.
+
 ## How it is wired
 
 - `media/codecs.ts` `preferVideoCodecs` orders the codecs:
