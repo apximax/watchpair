@@ -1,5 +1,5 @@
 /** The UI themes; see tokens.css. */
-export const THEMES = ['night-aurora', 'cinema-glass'] as const
+export const THEMES = ['night-aurora', 'cinema-glass', 'new-year'] as const
 export type Theme = (typeof THEMES)[number]
 
 export const DEFAULT_THEME: Theme = 'night-aurora'
@@ -11,10 +11,6 @@ export type ThemeStorage = Pick<Storage, 'getItem' | 'setItem'>
 
 export function parseTheme(value: unknown): Theme {
   return THEMES.find((t) => t === value) ?? DEFAULT_THEME
-}
-
-export function toggleTheme(theme: Theme): Theme {
-  return theme === 'night-aurora' ? 'cinema-glass' : 'night-aurora'
 }
 
 export function loadTheme(storage: ThemeStorage): Theme {

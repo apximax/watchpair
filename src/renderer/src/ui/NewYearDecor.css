@@ -1,0 +1,313 @@
+/* New Year Night decorations (#68). Mockup: watchpair-design/theme.html#new-year, lobby.html. */
+.ny-decor {
+  display: none;
+}
+
+[data-theme='new-year'] .ny-decor {
+  display: block;
+}
+
+.ny-decor > div {
+  position: fixed;
+  pointer-events: none;
+}
+
+/* Behind the content (negative z-index paints above the window backdrop, below the cards). */
+.ny-snow,
+.ny-drift,
+.ny-baubles,
+.ny-tree {
+  z-index: -1;
+}
+
+/* Snowfall: two layers of flakes drifting down at different speeds. */
+.ny-snow {
+  inset: 52px 0 0;
+  overflow: hidden;
+}
+
+.ny-snow::before,
+.ny-snow::after {
+  content: '';
+  position: absolute;
+  top: -300px;
+  right: 0;
+  bottom: 0;
+  left: -60px;
+  background-image:
+    radial-gradient(2px 2px at 20px 30px, var(--snow) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 130px 80px, var(--snow) 50%, transparent 51%),
+    radial-gradient(2.5px 2.5px at 70px 150px, var(--snow) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 175px 175px, var(--snow) 50%, transparent 51%),
+    radial-gradient(1px 1px at 95px 10px, var(--snow) 50%, transparent 51%);
+  background-size: 200px 200px;
+  animation: ny-snow-a 16s linear infinite;
+}
+
+.ny-snow::after {
+  background-size: 300px 300px;
+  opacity: 0.55;
+  filter: blur(0.6px);
+  animation: ny-snow-b 28s linear infinite;
+}
+
+@keyframes ny-snow-a {
+  to {
+    transform: translate3d(40px, 200px, 0);
+  }
+}
+
+@keyframes ny-snow-b {
+  to {
+    transform: translate3d(30px, 300px, 0);
+  }
+}
+
+/* Drifts along the bottom of the window. */
+.ny-drift {
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 90px;
+  background:
+    radial-gradient(ellipse 34% 75px at 12% 112%, var(--drift) 70%, transparent 72%),
+    radial-gradient(ellipse 40% 65px at 55% 118%, var(--drift) 70%, transparent 72%),
+    radial-gradient(ellipse 30% 80px at 95% 110%, var(--drift) 70%, transparent 72%);
+}
+
+/* Garland under the header: a sagging wire with bulbs; the glow twinkles. */
+.ny-garland {
+  top: 52px;
+  right: 0;
+  left: 0;
+  z-index: 11;
+  height: 24px;
+}
+
+.ny-garland::before,
+.ny-garland::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-size: 80px 24px;
+}
+
+.ny-garland::before {
+  background-image:
+    radial-gradient(circle at 16px 13px, var(--bulb-red) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 40px 19px, var(--bulb-gold) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 64px 13px, var(--bulb-green) 0 3.5px, transparent 4.5px),
+    radial-gradient(
+      42px 18px at 40px 0,
+      transparent calc(100% - 1.5px),
+      var(--garland-wire) calc(100% - 1.5px) 100%,
+      transparent 100%
+    );
+}
+
+.ny-garland::after {
+  background-image:
+    radial-gradient(
+      circle at 16px 13px,
+      color-mix(in srgb, var(--bulb-red) 55%, transparent) 0,
+      transparent 11px
+    ),
+    radial-gradient(
+      circle at 40px 19px,
+      color-mix(in srgb, var(--bulb-gold) 55%, transparent) 0,
+      transparent 11px
+    ),
+    radial-gradient(
+      circle at 64px 13px,
+      color-mix(in srgb, var(--bulb-blue) 55%, transparent) 0,
+      transparent 11px
+    );
+  animation: ny-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+.ny-garland--still::after {
+  opacity: 0.7;
+  animation: none;
+}
+
+@keyframes ny-twinkle {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Baubles hanging in the top-right corner, swaying a little. */
+.ny-baubles {
+  top: 72px;
+  right: 40px;
+  width: 120px;
+  height: 120px;
+  transform-origin: 50% 0;
+  background:
+    radial-gradient(circle at 18px 54px, var(--shine) 0 2px, transparent 4px),
+    radial-gradient(circle at 22px 58px, var(--bulb-red) 0 12px, transparent 13px),
+    linear-gradient(var(--garland-wire), var(--garland-wire)) 22px 0 / 1px 46px no-repeat,
+    radial-gradient(circle at 60px 86px, var(--shine) 0 2px, transparent 4px),
+    radial-gradient(circle at 64px 90px, var(--bulb-gold) 0 14px, transparent 15px),
+    linear-gradient(var(--garland-wire), var(--garland-wire)) 64px 0 / 1px 76px no-repeat,
+    radial-gradient(circle at 98px 40px, var(--shine) 0 2px, transparent 4px),
+    radial-gradient(circle at 102px 44px, var(--bulb-green) 0 10px, transparent 11px),
+    linear-gradient(var(--garland-wire), var(--garland-wire)) 102px 0 / 1px 34px no-repeat;
+  animation: ny-sway 5s ease-in-out infinite alternate;
+}
+
+@keyframes ny-sway {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+
+/* A small fir tree in the lobby's bottom-left corner: crown (::before), star (::after), trunk. */
+.ny-tree {
+  bottom: 22px;
+  left: 34px;
+  width: 92px;
+  height: 132px;
+  background: linear-gradient(var(--trunk), var(--trunk)) 50% 100% / 14px 16px no-repeat;
+}
+
+.ny-tree::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  right: 0;
+  bottom: 14px;
+  left: 0;
+  background:
+    radial-gradient(circle at 46% 28%, var(--bulb-red) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 60% 47%, var(--bulb-gold) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 34% 55%, var(--bulb-blue) 0 3.5px, transparent 4.5px),
+    radial-gradient(circle at 66% 76%, var(--bulb-red) 0 4px, transparent 5px),
+    radial-gradient(circle at 28% 84%, var(--bulb-gold) 0 4px, transparent 5px),
+    radial-gradient(circle at 50% 70%, var(--bulb-green) 0 3px, transparent 4px),
+    linear-gradient(var(--fir-top), var(--fir-bottom));
+  clip-path: polygon(
+    50% 0,
+    75% 33%,
+    59% 33%,
+    86% 64%,
+    67% 64%,
+    99% 100%,
+    1% 100%,
+    33% 64%,
+    14% 64%,
+    41% 33%,
+    25% 33%
+  );
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--fir-top) 45%, transparent));
+}
+
+.ny-tree::after {
+  content: '';
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 22px;
+  height: 22px;
+  margin-left: -11px;
+  background: var(--bulb-gold);
+  clip-path: polygon(
+    50% 0,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  animation: ny-star 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes ny-star {
+  from {
+    transform: scale(0.9);
+    filter: drop-shadow(0 0 3px var(--bulb-gold));
+  }
+  to {
+    transform: scale(1.08);
+    filter: drop-shadow(0 0 10px var(--bulb-gold));
+  }
+}
+
+/* Snow caps on cards and source tiles. */
+[data-theme='new-year'] .card {
+  position: relative;
+}
+
+[data-theme='new-year'] .card::before,
+[data-theme='new-year'] .source-tile::before {
+  content: '';
+  position: absolute;
+  top: -5px;
+  right: 14px;
+  left: 14px;
+  z-index: 1;
+  height: 9px;
+  border-radius: 6px 6px 2px 2px;
+  background:
+    radial-gradient(9px 6px at 50% 100%, var(--snow-cap) 96%, transparent 100%) 0 0 / 15px 7px
+      repeat-x,
+    linear-gradient(var(--snow-cap), var(--snow-cap)) 0 100% / 100% 3px no-repeat;
+  filter: drop-shadow(0 1px 2px var(--cap-shadow));
+  pointer-events: none;
+}
+
+/* A Santa hat on the brand: red cap (::before), white trim and pompom (::after). */
+[data-theme='new-year'] .app-header__brand {
+  position: relative;
+}
+
+[data-theme='new-year'] .app-header__brand::before,
+[data-theme='new-year'] .app-header__brand::after {
+  content: '';
+  position: absolute;
+  transform: rotate(-14deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
+
+[data-theme='new-year'] .app-header__brand::before {
+  top: -5px;
+  left: -2px;
+  width: 18px;
+  height: 13px;
+  background: linear-gradient(160deg, var(--bulb-red), var(--hat-shade));
+  clip-path: polygon(0 100%, 100% 100%, 78% 0);
+}
+
+[data-theme='new-year'] .app-header__brand::after {
+  top: -8px;
+  left: -4px;
+  width: 26px;
+  height: 19px;
+  border-radius: 2px;
+  background:
+    radial-gradient(circle at 21px 3.5px, var(--snow-cap) 0 2.8px, transparent 3.4px),
+    linear-gradient(var(--snow-cap), var(--snow-cap)) 1px 13px / 20px 4px no-repeat;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-snow {
+    display: none;
+  }
+
+  .ny-garland::after,
+  .ny-baubles,
+  .ny-tree::after {
+    animation: none;
+  }
+}

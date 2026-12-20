@@ -74,7 +74,7 @@ src/renderer/src/
 ## Design
 
 - **Screen map** (screens, states, transitions, issue per screen): https://apximax.github.io/watchpair-design/screens.html
-- **Themes and tokens**: https://apximax.github.io/watchpair-design/theme.html. Two themes, Night Aurora (default) and Cinema Glass, switched in the window header (and later in Settings).
+- **Themes and tokens**: https://apximax.github.io/watchpair-design/theme.html. Three themes: Night Aurora (default), Cinema Glass and the seasonal New Year Night (#68), picked with the dots in the window header (and later in Settings). New Year Night adds CSS-only decorations (`ui/NewYearDecor.tsx`): snow, garland, baubles, drifts, a tree in the lobby, a Santa hat, snow caps on cards. Only a still garland while we share, nothing on the viewer, no motion with `prefers-reduced-motion`.
 - The design site's source is the repo `apximax/watchpair-design`, checked out at `~/my-projects/watchpair-design`. Read the files there rather than fetching the site.
 - Before UI work, check the screen map for that screen. For a complex screen (lobby, viewer, "You're sharing"), first mock it in the theme on the design site and agree it with the user; simple screens go straight to code.
 - Styles use only the tokens from `ui/theme/tokens.css` (colours, radii, fonts) and the base classes from `ui/theme/base.css` (`.card`, `.btn`, `.btn--primary|--ghost|--danger`, `.input`, `.tabs`, `.pill`, `.note`, `.note--error`). No colour literals outside `tokens.css`: `ui/theme/colors.test.ts` fails on them.

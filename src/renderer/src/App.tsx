@@ -15,6 +15,7 @@ import {
   AppHeader,
   ChooseSource,
   Lobby,
+  NewYearDecor,
   PermissionBanner,
   SessionFull,
   SharingView,
@@ -101,6 +102,17 @@ export function App(): React.JSX.Element {
 
   return (
     <>
+      <NewYearDecor
+        scene={
+          view === 'viewer'
+            ? 'none'
+            : snapshot?.localSharing
+              ? 'still'
+              : view === 'lobby'
+                ? 'lobby'
+                : 'full'
+        }
+      />
       <AppHeader
         instance={instance}
         meta={session ? undefined : `${platform} · ${formatVersions(versions)}`}
