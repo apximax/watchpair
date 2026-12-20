@@ -3,6 +3,7 @@ import { createRequire } from 'node:module'
 import { promisify } from 'node:util'
 import { int16ToFloat32, pickExcludedRoot, type AppAudioPlan, type WinProcess } from './plan'
 import type { AppAudioCapture, OnSamples } from './types'
+import { followExcludedRoot } from './follow'
 
 const run = promisify(execFile)
 
@@ -69,34 +70,56 @@ export async function startWindowsCapture(
 ): Promise<AppAudioCapture> {
   const loopback = loadLoopback()
   if (!loopback) throw new Error('loopback-capture is not available')
-  const capture = new loopback.LoopbackCapture()
   const onChunk = (chunk: Buffer): void => onData(int16ToFloat32(chunk))
-  let detail: string
+
   if (plan.mode === 'window') {
     const pid = await windowPid(plan.windowId)
+    const capture = new loopback.LoopbackCapture()
     capture.start(pid, onChunk)
-    detail = `Windows window: process tree of pid ${pid}`
-  } else {
-    const root = pickExcludedRoot(await listProcesses())
-    if (root) {
-      capture.startSystemAudio(onChunk, root.ProcessId)
-      detail = `Windows screen: all except ${root.Name} tree (pid ${root.ProcessId})`
-    } else {
-      capture.startSystemAudio(onChunk)
-      detail = 'Windows screen: no voice app running, whole system'
-    }
+    const detail = `Windows window: process tree of pid ${pid}`
+    console.log('[appAudio]', detail)
+    return { sampleRate: 48000, detail, stop: () => stopLoopback(capture) }
   }
+
+  // Screen: everything except one voice app. The exclusion is bound to a PID, so follow the
+  // voice app and restart the capture when its root process changes.
+  const startSystem = (root: WinProcess | null): LoopbackCapture => {
+    const capture = new loopback.LoopbackCapture()
+    if (root) capture.startSystemAudio(onChunk, root.ProcessId)
+    else capture.startSystemAudio(onChunk)
+    return capture
+  }
+  const initial = pickExcludedRoot(await listProcesses())
+  let capture = startSystem(initial)
+  const detail = describeScreen(initial)
   console.log('[appAudio]', detail)
+  const follower = followExcludedRoot(initial, listProcesses, (root) => {
+    // Stop first: two captures at once would feed duplicate audio for a moment.
+    stopLoopback(capture)
+    capture = startSystem(root)
+    console.log('[appAudio] voice app changed:', describeScreen(root))
+  })
   return {
     sampleRate: 48000,
     detail,
     stop: () => {
-      if (capture.lastError) console.error('[appAudio]', capture.lastError)
-      try {
-        capture.stop()
-      } catch (error) {
-        console.error('[appAudio] stop', error)
-      }
+      follower.stop()
+      stopLoopback(capture)
     },
+  }
+}
+
+function describeScreen(root: WinProcess | null): string {
+  return root
+    ? `Windows screen: all except ${root.Name} tree (pid ${root.ProcessId})`
+    : 'Windows screen: no voice app running, whole system'
+}
+
+function stopLoopback(capture: LoopbackCapture): void {
+  if (capture.lastError) console.error('[appAudio]', capture.lastError)
+  try {
+    capture.stop()
+  } catch (error) {
+    console.error('[appAudio] stop', error)
   }
 }
