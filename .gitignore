@@ -6,3 +6,4 @@ out
 dist
 *.log
 *.tsbuildinfo
+resources/mac/watchpair-audio

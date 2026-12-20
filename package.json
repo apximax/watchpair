@@ -1,6 +1,6 @@
 {
   "name": "watchpair",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "private": true,
   "description": "Desktop app for watching together: two peers join a session by code and one streams their screen to the other over a P2P connection.",
   "main": "./out/main/index.js",
@@ -12,7 +12,7 @@
     "build": "npm run typecheck && electron-vite build",
     "start": "electron-vite preview",
     "dist:win": "npm run build && electron-builder --win",
-    "dist:mac": "bash scripts/macos-create-signing-cert.sh --check && npm run build && electron-builder --mac",
+    "dist:mac": "bash scripts/macos-create-signing-cert.sh --check && bash scripts/build-mac-audio.sh && npm run build && electron-builder --mac",
     "cert:mac": "bash scripts/macos-create-signing-cert.sh",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -45,5 +45,8 @@
   },
   "dependencies": {
     "trystero": "^0.27.0"
+  },
+  "optionalDependencies": {
+    "loopback-capture": "^5.0.0"
   }
 }

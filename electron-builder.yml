@@ -8,6 +8,9 @@ files:
   - out/**
   - package.json
 publish: null
+# Per-app audio (#27 spike): the Windows addon must be outside the asar to load.
+asarUnpack:
+  - node_modules/loopback-capture/**/*.node
 
 win:
   target:
@@ -23,6 +26,10 @@ mac:
   # Local self-signed identity (npm run cert:mac). A stable signature keeps macOS
   # Screen Recording / System Audio permissions across rebuilds; ad-hoc would reset them.
   identity: watchpair Local Signing
+  # Per-app audio helper (#27 spike), built by scripts/build-mac-audio.sh.
+  extraResources:
+    - from: resources/mac/watchpair-audio
+      to: watchpair-audio
   # Fail instead of producing an unsigned build (unsigned arm64 apps don't launch).
   forceCodeSigning: true
   # Hardened runtime is only needed for notarization, which we don't do.
