@@ -33,9 +33,11 @@ const api: WatchpairApi = {
   appAudio: {
     isSupported: (): Promise<boolean> => ipcRenderer.invoke(IPC.appAudioSupported),
     start: (): Promise<AppAudioStarted> => ipcRenderer.invoke(IPC.appAudioStart),
-    stop: (): Promise<void> => ipcRenderer.invoke(IPC.appAudioStop),
-    onData: (listener: (samples: Float32Array) => void): (() => void) => {
-      const handler = (_event: unknown, samples: Float32Array): void => listener(samples)
+    stop: (id: number): Promise<void> => ipcRenderer.invoke(IPC.appAudioStop, id),
+    onData: (id: number, listener: (samples: Float32Array) => void): (() => void) => {
+      const handler = (_event: unknown, from: number, samples: Float32Array): void => {
+        if (from === id) listener(samples)
+      }
       ipcRenderer.on(IPC.appAudioData, handler)
       return () => ipcRenderer.removeListener(IPC.appAudioData, handler)
     },

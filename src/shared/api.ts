@@ -65,6 +65,8 @@ export interface WindowApi {
 
 /** Started per-app audio capture (spike for #27). */
 export interface AppAudioStarted {
+  /** Identifies this capture: several can run at once (a preview next to a live share). */
+  id: number
   sampleRate: number
   /** What is captured or excluded, for diagnostics. */
   detail: string
@@ -75,7 +77,8 @@ export interface AppAudioApi {
   isSupported(): Promise<boolean>
   /** Starts capturing for the selected source; PCM (interleaved stereo Float32) goes to onData. */
   start(): Promise<AppAudioStarted>
-  stop(): Promise<void>
-  /** Subscribes to PCM chunks; returns an unsubscribe function. */
-  onData(listener: (samples: Float32Array) => void): () => void
+  /** Stops one capture; the others keep running. */
+  stop(id: number): Promise<void>
+  /** Subscribes to the PCM chunks of one capture; returns an unsubscribe function. */
+  onData(id: number, listener: (samples: Float32Array) => void): () => void
 }

@@ -9,7 +9,12 @@ import { macSupportsProcessTaps, planAppAudio, windowsSupportsProcessLoopback } 
 import type { AppAudioCapture } from './types'
 import { startWindowsCapture, windowsLoopbackAvailable } from './windows'
 
-let current: AppAudioCapture | null = null
+/**
+ * Running captures by id. More than one can run: the "Choose & check" preview of a new source
+ * next to the live share, and the old and new capture while the share changes source.
+ */
+const captures = new Map<number, AppAudioCapture>()
+let nextId = 1
 
 function supported(): boolean {
   if (process.platform === 'darwin') return macSupportsProcessTaps(release()) && macHelperExists()
@@ -18,9 +23,10 @@ function supported(): boolean {
   return false
 }
 
-function stopCurrent(): void {
-  current?.stop()
-  current = null
+function stopCapture(id: number): void {
+  const capture = captures.get(id)
+  captures.delete(id)
+  capture?.stop()
 }
 
 /** Per-app audio (spike for #27): PCM from a native capture to the renderer over IPC. */
@@ -38,25 +44,27 @@ export function registerAppAudioIpc(rendererUrl: string): void {
 
   ipcMain.handle(IPC.appAudioStart, async (event): Promise<AppAudioStarted> => {
     assertTrusted(event)
-    stopCurrent()
     const source = getSelectedSource()
     const plan = source && planAppAudio(source.id)
     if (!plan) throw new Error('No source to capture audio for')
+    const id = nextId++
     const sender = event.sender
     const onData = (samples: Float32Array): void => {
-      if (!sender.isDestroyed()) sender.send(IPC.appAudioData, samples)
+      if (!sender.isDestroyed()) sender.send(IPC.appAudioData, id, samples)
     }
     const start = process.platform === 'darwin' ? startMacCapture : startWindowsCapture
     const capture = await start(plan, onData)
-    current = capture
-    sender.once('destroyed', () => {
-      if (current === capture) stopCurrent()
-    })
-    return { sampleRate: capture.sampleRate, detail: capture.detail }
+    if (sender.isDestroyed()) {
+      capture.stop()
+      throw new Error('Renderer is gone')
+    }
+    captures.set(id, capture)
+    sender.once('destroyed', () => stopCapture(id))
+    return { id, sampleRate: capture.sampleRate, detail: capture.detail }
   })
 
-  ipcMain.handle(IPC.appAudioStop, (event) => {
+  ipcMain.handle(IPC.appAudioStop, (event, id: unknown) => {
     assertTrusted(event)
-    stopCurrent()
+    if (typeof id === 'number') stopCapture(id)
   })
 }

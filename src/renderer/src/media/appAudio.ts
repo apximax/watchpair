@@ -7,16 +7,17 @@ export interface AppAudioTrack {
 
 /**
  * Per-app audio (spike for #27): starts the native capture for the selected source and turns
- * its PCM into a MediaStreamTrack. Stopping the track stops the capture.
+ * its PCM into a MediaStreamTrack. Stopping the track stops only its own capture, so a preview
+ * and a live share can each have one.
  */
 export async function startAppAudio(): Promise<AppAudioTrack> {
   const api = window.watchpair.appAudio
-  const { sampleRate, detail } = await api.start()
+  const { id, sampleRate, detail } = await api.start()
   const context = new AudioContext({ sampleRate, latencyHint: 'interactive' })
   try {
     await context.audioWorklet.addModule(workletUrl)
   } catch (error) {
-    void api.stop()
+    void api.stop(id)
     void context.close()
     throw error
   }
@@ -29,9 +30,16 @@ export async function startAppAudio(): Promise<AppAudioTrack> {
   player.connect(destination)
   player.port.onmessage = (event) => console.debug('[appAudio]', event.data)
 
-  const unsubscribe = api.onData((samples) => player.port.postMessage(samples, [samples.buffer]))
+  const unsubscribe = api.onData(id, (samples) =>
+    player.port.postMessage(samples, [samples.buffer]),
+  )
   const [track] = destination.stream.getAudioTracks()
-  if (!track) throw new Error('No audio track')
+  if (!track) {
+    unsubscribe()
+    void api.stop(id)
+    void context.close()
+    throw new Error('No audio track')
+  }
 
   const stopTrack = track.stop.bind(track)
   let stopped = false
@@ -40,7 +48,7 @@ export async function startAppAudio(): Promise<AppAudioTrack> {
     if (stopped) return
     stopped = true
     unsubscribe()
-    void api.stop()
+    void api.stop(id)
     void context.close()
   }
   console.info('[appAudio]', detail)
