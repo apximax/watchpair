@@ -40,7 +40,7 @@ Rejected:
 | `main`      | main     | App lifecycle and windows. Lists capture sources (`desktopCapturer.getSources`). Display-media request handler: `{ video: source, audio: 'loopback' }`. macOS permission checks (Screen Recording, System Audio Recording).                                                                                                                                                |
 | `signaling` | renderer | A `Signaling` interface (join a room, exchange offer/answer/ICE, peer join and leave events) with three implementations: `nostr` (default), `mqtt` and `manual` (copy-paste blobs). Nothing outside this module knows which one is used.                                                                                                                                   |
 | `session`   | renderer | Session code (generate and validate). Peer limit of 2. Streamer and viewer roles, and switching between them. Connection state machine: idle → connecting → connected → reconnecting → closed. Auto-reconnect.                                                                                                                                                             |
-| `media`     | renderer | Capture through `getDisplayMedia` and a check that the audio track is live. Sender parameters: bitrate, fps, `degradationPreference`, `contentHint`, codec preferences. Stats collection (`getStats`).                                                                                                                                                                     |
+| `media`     | renderer | Capture through `getDisplayMedia` and a check that the audio track is live. Sender parameters: bitrate, fps, `degradationPreference`, codec preferences. Stats collection (`getStats`).                                                                                                                                                                                    |
 | `ui`        | renderer | React screens: start (create or enter a code, manual mode), session lobby, source picker with preview, streamer and viewer views (fullscreen, volume), status indicator. Themes via design tokens (`ui/theme`, `data-theme` on `<html>`). All text from locale files (`i18n/`, English and Ukrainian). Screen map: https://apximax.github.io/watchpair-design/screens.html |
 
 Main and renderer talk through a typed preload bridge (`contextBridge`). The renderer runs with `contextIsolation: true` and `nodeIntegration: false`.
@@ -53,7 +53,7 @@ Main and renderer talk through a typed preload bridge (`contextBridge`). The ren
 - **At most 2 peers per session; one streamer at a time.**
 - **Quality first.**
   - Target 1440p60 at up to about 25 Mbps.
-  - `degradationPreference: maintain-framerate` and `contentHint: motion`: under load, lose resolution, not frames.
+  - `degradationPreference: maintain-framerate`: under load, lose resolution, not frames. No `contentHint`: `motion` turns off hardware H.264 for screen tracks in Chromium (#18).
   - Hardware H.264 by default.
 - **NAT traversal:** public STUN (`stun.l.google.com:19302`, `stun.cloudflare.com:3478`). No TURN in the MVP.
 - **macOS:**

@@ -168,7 +168,6 @@ describe('sharing', () => {
         encodings: [expect.objectContaining({ maxBitrate: 25_000_000, maxFramerate: 60 })],
       }),
     )
-    expect((stream.video as unknown as { contentHint: string }).contentHint).toBe('motion')
   })
 
   it('waits for the peer, then shares on join ("share when peer joins")', () => {

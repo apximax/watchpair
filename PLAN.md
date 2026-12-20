@@ -74,7 +74,7 @@ Each milestone is a GitHub milestone. Its tasks are GitHub issues, each sized fo
   - `maxBitrate` up to about 25 Mbps;
   - `maxFramerate` 60;
   - `degradationPreference: maintain-framerate`;
-  - `contentHint: motion`.
+  - no `contentHint` (`motion` turns off hardware H.264 for screen capture, see #18).
 - Codec preference: hardware H.264 by default. Check whether HEVC or AV1 is available.
 - 1440p60 capture constraints.
 - Collect stats (`getStats`): fps, bitrate, RTT, packet loss, `qualityLimitationReason`.
