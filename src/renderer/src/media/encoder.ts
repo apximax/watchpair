@@ -9,8 +9,11 @@ export const ENCODER_SETTINGS = {
   degradationPreference: 'maintain-framerate',
 } as const satisfies RTCRtpEncodingParameters & { degradationPreference: RTCDegradationPreference }
 
-/** Content hint for the shared video track: a movie, not a document. */
-export const VIDEO_CONTENT_HINT = 'motion'
+/*
+ * No contentHint on the shared track: in Chromium (Electron 45) 'motion' makes a screen track
+ * use software H.264 (OpenH264) and scale down early; without it, or with 'detail' / 'text',
+ * VideoToolbox encodes at full resolution (#18, docs/research/codecs.md).
+ */
 
 /** How often a not-yet-negotiated sender is retried (on each return to `stable`). */
 const MAX_ATTEMPTS = 5
@@ -43,7 +46,7 @@ export interface ConnectionLike {
 
 /** The parts of MediaStream we use. */
 export interface StreamLike {
-  getVideoTracks(): readonly { contentHint: string }[]
+  getVideoTracks(): readonly object[]
 }
 
 /** Applies the settings to one sender; false if it is not negotiated yet (retry later). */
@@ -67,13 +70,11 @@ async function applyToSender(sender: SenderLike): Promise<boolean> {
 }
 
 /**
- * Sets the content hint on the stream's video tracks and the encoder settings on the
- * connection's senders of those tracks. Senders that are not negotiated yet are retried when
+ * Sets the encoder settings on the connection's senders of the stream's video tracks. Senders that are not negotiated yet are retried when
  * the connection returns to `stable`. Returns a function that stops the retries.
  */
 export function applyEncoderSettings(connection: ConnectionLike, stream: StreamLike): () => void {
   const tracks = new Set<object>(stream.getVideoTracks())
-  for (const track of tracks) (track as { contentHint: string }).contentHint = VIDEO_CONTENT_HINT
 
   const done = new Set<SenderLike>()
   let attempts = 0

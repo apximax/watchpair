@@ -63,14 +63,14 @@ describe('applyEncoderSettings', () => {
   const video = { kind: 'video', contentHint: '' }
   const stream = { getVideoTracks: () => [video] }
 
-  it('sets the content hint and configures only this stream’s video sender', async () => {
+  it('configures only this stream’s video sender and leaves the content hint alone', async () => {
     const own = fakeSender(video)
     const audio = fakeSender({ kind: 'audio' })
     const other = fakeSender({ kind: 'video' })
     const connection = fakeConnection([own, audio, other])
     applyEncoderSettings(connection, stream)
     await flush()
-    expect(video.contentHint).toBe('motion')
+    expect(video.contentHint).toBe('')
     expect(own.setParameters).toHaveBeenCalledOnce()
     const sent = own.setParameters.mock.calls[0]![0]
     expect(sent.encodings[0]).toMatchObject({ maxBitrate: ENCODER_SETTINGS.maxBitrate })
