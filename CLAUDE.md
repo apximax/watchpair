@@ -139,6 +139,11 @@ src/renderer/src/
   - Two dev servers re-optimizing deps at the same time (e.g. right after `npm install`) can break each other: start `dev:a`, wait for its window, then `dev:b`.
 - Window (`src/main/window.ts`, `window.watchpair.window`): `setSharing` turns on content protection while we share (our window never appears in the capture); `bringToFront` when the peer starts sharing (no fullscreen); `setCloseGuard` with localized texts makes closing the window during a session ask first. The main window has `backgroundThrottling: false` and `autoplayPolicy: 'no-user-gesture-required'` (the viewer plays with sound at once).
 - Testing a real share needs two signed builds (capture permission): `open -n dist/mac-arm64/watchpair.app --args --instance=a --remote-debugging-port=9227`, and the same with `--instance=b` and `9228`.
+  - On Windows no signing is needed: `npm run dist:win`, then run `dist/win-unpacked/watchpair.exe` with the same flags.
+  - Audio tests with both instances on one machine: mute playback on the receiver (b). Otherwise a whole-screen share on a captures b's playback and loops it, which raises the noise floor by about 25 dB and looks like an excluded app leaking.
+- Windows dev machine:
+  - Node comes from fnm. Git Bash does not load it, so run `eval "$(fnm env --shell bash)"` first.
+  - With `core.autocrlf=true`, files are checked out with CRLF and `format:check` fails on every file. Check with `npx prettier --check --end-of-line auto .` instead; git stores LF.
 - ESLint 10 is used without `eslint-plugin-react`, which does not support ESLint 10 yet. Hooks are covered by `eslint-plugin-react-hooks`.
 - Electron 45 no longer downloads its binary on install, and electron-vite needs it there. `postinstall` runs `install-electron` to fetch it.
 - TypeScript is pinned to 6.0.x because typescript-eslint supports only `<6.1`.
