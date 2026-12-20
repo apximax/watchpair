@@ -80,18 +80,31 @@ Test setup: QuickTime plays a 440 Hz tone in a window, and `afplay` (Terminal) p
 
 ### Windows 11
 
-Pending: the user tests the CI build of the spike branch with Discord running. To check:
+Windows 11 (x64), local `npm run dist:win` build. Two instances on one machine (`--instance=a/b`, driven over CDP), connected direct P2P. An Edge window plays 440 Hz, a windowless process 1000 Hz, and a stand-in voice app (`powershell.exe` copied as `discord.exe` or `telegram.exe`) 700 Hz. Levels are measured on the receiver (b) from the WebRTC track.
 
-- window share of a browser: only the browser is heard;
-- screen share with Discord: the peer's voice is not heard.
+| Test                                                                     | 440 Hz (Edge) | 700 Hz (voice app) | 1000 Hz (other) |
+| ------------------------------------------------------------------------ | ------------- | ------------------ | --------------- |
+| Window share (Edge)                                                      | −18.7 dB      | −85.8 dB: removed  | −94.7 dB        |
+| Screen share, `discord.exe` the only voice app                           | −27.0 dB      | −75.7…−79.6 dB     | −17.5 dB        |
+| Screen share, real Discord also running                                  | −24.3 dB      | −25.0 dB: leaks    | −27.7 dB        |
+| Screen share, `telegram.exe` started, then restarted mid-share (b muted) | −19.3 dB      | −78.7…−85.2 dB     | −22.4 dB        |
+| Screen share, no voice app (b muted, noise floor)                        | −19.5 dB      | −75.2 dB           | −22.5 dB        |
 
-The note under the preview says what was captured or excluded.
+- **Window share:** only the shared window's process tree. The "App audio" line names the right PID.
+- **Screen share:** the voice app is removed down to the noise floor. With two voice processes, only the first one found (in `VOICE_APPS` order) is excluded, and the other leaks, as expected. Discord comes before Telegram, so if both are open while you talk in Telegram, the peer hears themselves.
+- **Voice app restarted or started mid-share:** followed. The process list is polled every 3 s, and the capture restarts with the new PID. The voice app leaks for about 2–3 s after a restart.
+- **Continuity:** 30 s on the receiver with no dropouts. The swap on restart costs one buffer underrun.
+- **Test artifact:** with both instances on one machine and b playing the stream out loud, a whole-screen share on a captures b's playback again and loops it. The noise floor then rises from about −90 to −63 dB, and the excluded tone seems to leak at −50 dB. Mute b, as in the rows marked "b muted". Two real machines don't have this loop.
+- **Fixed in the spike after the first Windows run (all platforms):** there is one native capture per track. Before, there was a single global capture, so "Change source" left the peer in silence, and a preview of another source during a share replaced, then on Cancel silenced, the peer's audio. Verified on Windows; on macOS still to check.
+
+Not tested yet: a real Discord call (the peer's voice) and A/V sync on a real movie.
 
 ## Limits and risks
 
 - **Windows:**
   - Process loopback is not available on Windows 10. We fall back to loopback, so the echo stays there.
   - Only **one** voice app can be excluded on a screen share.
+  - The exclusion is bound to a PID. We poll processes every 3 s (PowerShell, about 1–2 s per call) and restart the capture when the voice app changes, so a restarted voice app leaks for a few seconds and the polling costs some CPU while sharing a screen.
   - Teams is reported not to be capturable by process loopback (microsoft/Windows-classic-samples#414). Excluding it may also fail.
 - **macOS:**
   - The aggregate device has no output sub-device. If the default output changes during a share (e.g. AirPods connect), the tap should follow, because `deviceUID` is nil. Not yet tested.
