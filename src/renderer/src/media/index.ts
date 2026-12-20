@@ -13,3 +13,4 @@ export { startCapture, stopCapture, SYSTEM_AUDIO_CONSTRAINTS, VIDEO_CONSTRAINTS 
 export { describeStream, formatAudio, type AudioFormat, type StreamInfo } from './streamInfo'
 export { applyEncoderSettings, ENCODER_SETTINGS, withEncoderSettings } from './encoder'
 export { DEFAULT_VIDEO_CODEC, preferredVideoCodec, preferVideoCodecs } from './codecs'
+export { isHardware, summarizeStats, type ConnectionStats, type StatsSample } from './stats'

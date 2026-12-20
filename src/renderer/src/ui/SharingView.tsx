@@ -1,12 +1,15 @@
 import { useT } from '../i18n'
-import { describeStream, formatAudio } from '../media'
+import { describeStream, formatAudio, type ConnectionStats } from '../media'
 import type { LocalSharing, SessionStatus } from '../session'
 import { CapturePreview } from './CapturePreview'
+import { loss, mbps } from './statsText'
 import './SharingView.css'
 
 interface SharingViewProps {
   sharing: LocalSharing
   status: SessionStatus
+  /** Live send stats (#20); the tiles show while the peer is watching. */
+  stats: ConnectionStats | null
   onChangeSource: () => void
   onStop: () => void
 }
@@ -15,6 +18,7 @@ interface SharingViewProps {
 export function SharingView({
   sharing,
   status,
+  stats,
   onChangeSource,
   onStop,
 }: SharingViewProps): React.JSX.Element {
@@ -71,6 +75,30 @@ export function SharingView({
             </span>
           )}
         </div>
+        {sharing.live && stats?.direction === 'send' && (
+          <div className="sharing__stats">
+            <StatTile
+              label={t('stats.frameRate')}
+              value={stats.fps !== null ? String(Math.round(stats.fps)) : null}
+              unit={t('stats.unit.fps')}
+            />
+            <StatTile
+              label={t('stats.bitrate')}
+              value={stats.bitrate !== null ? mbps(stats.bitrate) : null}
+              unit={t('stats.unit.mbps')}
+            />
+            <StatTile
+              label={t('stats.latency')}
+              value={stats.rtt !== null ? String(stats.rtt) : null}
+              unit={t('stats.unit.ms')}
+            />
+            <StatTile
+              label={t('stats.loss')}
+              value={stats.packetLoss !== null ? loss(stats.packetLoss) : null}
+              unit={t('stats.unit.percent')}
+            />
+          </div>
+        )}
         <div className="sharing__actions">
           <button type="button" className="btn" onClick={onChangeSource}>
             {t('sharing.change')}
@@ -80,6 +108,24 @@ export function SharingView({
           </button>
         </div>
       </section>
+    </div>
+  )
+}
+
+/** One stat tile of the sharing screen (mockup: sharing.html, S7). */
+function StatTile({
+  label,
+  value,
+  unit,
+}: {
+  label: string
+  value: string | null
+  unit: string
+}): React.JSX.Element {
+  return (
+    <div className="sharing__stat">
+      <small>{label}</small>
+      <b className="mono">{value ?? '—'}</b> {value !== null && <em>{unit}</em>}
     </div>
   )
 }
