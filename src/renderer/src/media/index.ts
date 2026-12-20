@@ -11,9 +11,5 @@ export { monitorAudioLevel } from './audioMonitor'
 export { litSegments, METER_FLOOR_DB, peakToPercent } from './level'
 export { startCapture, stopCapture, SYSTEM_AUDIO_CONSTRAINTS } from './capture'
 export { describeStream, formatAudio, type AudioFormat, type StreamInfo } from './streamInfo'
-export {
-  applyEncoderSettings,
-  ENCODER_SETTINGS,
-  VIDEO_CONTENT_HINT,
-  withEncoderSettings,
-} from './encoder'
+export { applyEncoderSettings, ENCODER_SETTINGS, withEncoderSettings } from './encoder'
+export { DEFAULT_VIDEO_CODEC, preferredVideoCodec, preferVideoCodecs } from './codecs'

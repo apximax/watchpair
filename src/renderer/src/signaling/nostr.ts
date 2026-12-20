@@ -6,6 +6,7 @@ import {
 } from 'trystero'
 import { normalizeSessionCode } from '../session/code'
 import { APP_ID, MAX_USERS, NOSTR_RELAYS, STUN_SERVERS } from './config'
+import { codecPreferringPeerConnection } from './peerConnection'
 import type { Signaling, SignalingData, SignalingError, SignalingRoom } from './types'
 
 type JoinRoom = (config: NostrRoomConfig, roomId: string) => Room
@@ -23,6 +24,8 @@ export function createNostrSignaling(joinRoom: JoinRoom = trysteroJoinRoom): Sig
           password: id,
           maxUsers: MAX_USERS,
           rtcConfig: { iceServers: STUN_SERVERS },
+          // Hardware H.264 first for the shared video (#18).
+          rtcPolyfill: codecPreferringPeerConnection(),
           relayConfig: { urls: NOSTR_RELAYS },
         },
         id,
