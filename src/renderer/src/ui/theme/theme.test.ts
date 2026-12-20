@@ -6,7 +6,6 @@ import {
   parseTheme,
   saveTheme,
   THEME_STORAGE_KEY,
-  toggleTheme,
   type ThemeStorage,
 } from './theme'
 
@@ -27,19 +26,13 @@ describe('parseTheme', () => {
   it('accepts known themes', () => {
     expect(parseTheme('night-aurora')).toBe('night-aurora')
     expect(parseTheme('cinema-glass')).toBe('cinema-glass')
+    expect(parseTheme('new-year')).toBe('new-year')
   })
 
   it('falls back to the default for anything else', () => {
     for (const value of [null, undefined, '', 'paper', 42, {}]) {
       expect(parseTheme(value)).toBe(DEFAULT_THEME)
     }
-  })
-})
-
-describe('toggleTheme', () => {
-  it('switches between the two themes', () => {
-    expect(toggleTheme('night-aurora')).toBe('cinema-glass')
-    expect(toggleTheme('cinema-glass')).toBe('night-aurora')
   })
 })
 
