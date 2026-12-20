@@ -1,3 +1,4 @@
+import { applyEncoderSettings } from '../media'
 import type { Signaling, SignalingData } from '../signaling'
 import type { LocalSharing, Session, SessionSnapshot } from './lobby'
 import { nextStatus, type StatusEvent } from './status'
@@ -89,8 +90,27 @@ export function createSignalingSession(
 
   /** Sends our share (stream + start) to one peer or all. */
   const announce = (share: LocalSharing, peerId?: string): void => {
-    room.addStream(share.stream, peerId).catch(() => {})
+    room
+      .addStream(share.stream, peerId)
+      .then(() => configureEncoder(share.stream, peerId))
+      .catch(() => {})
     send({ type: 'start', source: share.sourceName, nonce: localNonce }, peerId)
+  }
+
+  /** Stops pending encoder-settings retries of the current share. */
+  const encoderRetries = new Set<() => void>()
+  const stopEncoderRetries = (): void => {
+    for (const stop of encoderRetries) stop()
+    encoderRetries.clear()
+  }
+
+  /** Quality settings (bitrate, fps, degradation, content hint) on the senders of our share. */
+  const configureEncoder = (stream: MediaStream, peerId?: string): void => {
+    if (state.localSharing?.stream !== stream) return
+    for (const id of peerId ? [peerId] : [...peers]) {
+      const connection = room.connection(id)
+      if (connection) encoderRetries.add(applyEncoderSettings(connection, stream))
+    }
   }
 
   /** Ends our share; `tell` the peer unless it already knows. */
@@ -101,6 +121,7 @@ export function createSignalingSession(
       room.removeStream(share.stream)
       if (tell) send({ type: 'stop' })
     }
+    stopEncoderRetries()
     stopTracks(share.stream)
     update({ localSharing: null, ...patch })
   }
@@ -207,6 +228,7 @@ export function createSignalingSession(
         return
       }
       if (old.live) room.removeStream(old.stream)
+      stopEncoderRetries()
       stopTracks(old.stream)
       const share: LocalSharing = { sourceName, stream, live: old.live }
       stream.getVideoTracks()[0]?.addEventListener('ended', () => {

@@ -36,6 +36,7 @@ function network() {
     stream: Set<(s: MediaStream, id: string) => void>
     added: MediaStream[]
     removed: MediaStream[]
+    connection?: RTCPeerConnection
   }
   const side = (): Side => ({
     join: new Set(),
@@ -69,7 +70,7 @@ function network() {
     },
     removeStream: (stream) => void sides[k].removed.push(stream),
     onPeerStream: (fn) => sub(sides[k].stream, fn),
-    connection: () => null,
+    connection: () => sides[k].connection ?? null,
     leave: async () => {},
   })
   const signaling = (k: 'a' | 'b'): Signaling => ({ name: 'nostr', join: () => room(k) })
@@ -142,6 +143,32 @@ describe('sharing', () => {
     expect(a.startSharing(stream, 'LG UltraFine')).toBe(true)
     expect(a.snapshot().localSharing).toMatchObject({ sourceName: 'LG UltraFine', live: true })
     expect(b.snapshot().peerSharing).toEqual({ sourceName: 'LG UltraFine', stream, paused: false })
+  })
+
+  it('applies the encoder settings to the shared video sender', async () => {
+    const { net, a } = pair()
+    const stream = fakeStream('screen')
+    const sender = {
+      track: stream.video,
+      getParameters: () => ({ transactionId: 't', encodings: [{}] }),
+      setParameters: vi.fn(async () => {}),
+    }
+    net.sides.a.connection = {
+      signalingState: 'stable',
+      getSenders: () => [sender],
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    } as unknown as RTCPeerConnection
+    net.connect()
+    a.startSharing(stream, 'VLC')
+    await new Promise((r) => setTimeout(r, 0))
+    expect(sender.setParameters).toHaveBeenCalledWith(
+      expect.objectContaining({
+        degradationPreference: 'maintain-framerate',
+        encodings: [expect.objectContaining({ maxBitrate: 25_000_000, maxFramerate: 60 })],
+      }),
+    )
+    expect((stream.video as unknown as { contentHint: string }).contentHint).toBe('motion')
   })
 
   it('waits for the peer, then shares on join ("share when peer joins")', () => {
