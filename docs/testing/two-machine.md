@@ -4,7 +4,7 @@ A manual end-to-end test over the internet between two real machines (#16; reuse
 
 ## Setup
 
-**Builds.** Take both installers from the same GitHub Release (e.g. `v0.1.0-beta.1`): the `.exe` (built by CI) and the `.dmg` (built locally). The repo is private: download while logged in to GitHub, or pass the file over by hand.
+**Builds.** Take both installers from the same GitHub Release (e.g. `v0.1.0-beta.1`): the `.exe` (built by CI) and the `.dmg` (built locally). The [latest release](https://github.com/apximax/watchpair/releases/latest) is public, no GitHub account needed.
 
 **Windows 11**
 
