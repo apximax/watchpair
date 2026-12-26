@@ -67,9 +67,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if ! gh release view "$TAG" >/dev/null 2>&1; then
-            flags=()
-            [[ "$TAG" == *-* ]] && flags+=(--prerelease)
-            gh release create "$TAG" --verify-tag --title "watchpair ${TAG#v}" --generate-notes "${flags[@]}"
+            # Betas are full releases too: GitHub never shows a pre-release as "Latest".
+            gh release create "$TAG" --verify-tag --latest --title "watchpair ${TAG#v}" --generate-notes
           fi
           gh release upload "$TAG" dist/*.exe --clobber
 
